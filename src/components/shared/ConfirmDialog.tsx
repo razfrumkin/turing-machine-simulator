@@ -36,7 +36,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-message`}
-      className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-key bg-sheet p-5 text-ink backdrop:bg-black/50"
+      className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-key bg-sheet p-6 text-ink border border-rule backdrop:scrim"
       onCancel={(event) => {
         event.preventDefault();
         onCancel();
@@ -45,10 +45,10 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
       <h2 id={`${id}-title`} className="text-lg font-semibold text-balance">
         {title}
       </h2>
-      <p id={`${id}-message`} className="mt-1.5 text-soft">
+      <p id={`${id}-message`} className="mt-2 text-soft">
         {message}
       </p>
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
+      <div className="mt-6 flex flex-wrap justify-end gap-2">
         <button
           type="button"
           className="h-11 rounded-control px-4 font-medium hover:bg-ground"

@@ -50,30 +50,28 @@ export const MachineStatus: FC<MachineStatusProps> = () => {
       <p role="status" className="sr-only">
         {describe()}
       </p>
-      <div className="flex h-11 min-w-0 items-center gap-2.5 rounded-control bg-paper px-3 @max-[20.5rem]:gap-1.5 @max-[20.5rem]:px-2.5 text-print">
-        {/* On the narrowest phones the name needs this space more. */}
-        <span className="text-[0.8125rem] text-print-soft @max-[25rem]:sr-only">
-          State
-        </span>
-        <span
-          translate="no"
-          title={configuration?.state}
-          className="flex-1 truncate pt-0.5 font-type text-xl leading-none font-bold @max-[20.5rem]:text-base @max-[20.5rem]:leading-none"
-        >
-          {configuration?.state ?? "–"}
-        </span>
-        <span
-          className={`shrink-0 rounded border-2 border-current px-2 text-sm font-semibold ${status === RunStatusType.Halted ? "-rotate-4 text-print-new" : "text-print-soft"}`}
-        >
-          {STATUS_LABELS[status]}
-        </span>
-      </div>
-      {/* As wide as Run, and right above it on a desktop. */}
-      <div className="flex h-11 items-center justify-center gap-2 rounded-control bg-key px-3 text-sm desk:w-33">
-        <span>Steps</span>
-        <span className="pt-px font-mono text-lg leading-none font-semibold">
-          {String(stepCount).padStart(4, "0")}
-        </span>
+      <div className="min-w-0">
+        <div className="flex min-w-0 items-baseline gap-2">
+          {/* A fixed width, so the name stays still when the status changes. */}
+          <span
+            className={`min-w-15 shrink-0 text-sm @min-[25rem]:min-w-27 ${status === RunStatusType.Halted ? "font-medium text-accent" : "text-machine-soft"}`}
+          >
+            {STATUS_LABELS[status]}
+            {configuration !== undefined && (
+              <span className="@max-[25rem]:sr-only"> in state</span>
+            )}
+          </span>
+          <span
+            translate="no"
+            title={configuration?.state}
+            className="min-w-0 truncate pt-0.5 font-type text-xl leading-tight font-bold"
+          >
+            {configuration?.state}
+          </span>
+        </div>
+        <p className="text-sm text-machine-soft tabular-nums">
+          {formatCount(stepCount, "step")}
+        </p>
       </div>
     </>
   );

@@ -27,7 +27,7 @@ export const CopyTapeButton: FC<CopyTapeButtonProps> = () => {
         aria-label="Copy the tape"
         title="Copy the tape"
         aria-disabled={isEmpty}
-        className="grid size-11 shrink-0 place-items-center rounded-control bg-key outline-machine-ink hover:bg-key-hover aria-disabled:bg-key-off aria-disabled:text-key-off-ink"
+        className="-mr-2 grid size-11 shrink-0 place-items-center justify-self-end desk:col-start-3 desk:row-start-1 rounded-control outline-machine-ink hover:bg-key active:bg-key aria-disabled:bg-transparent aria-disabled:text-key-off-ink"
         onClick={
           isEmpty
             ? undefined
@@ -46,7 +46,7 @@ export const CopyTapeButton: FC<CopyTapeButtonProps> = () => {
         role="status"
         className={
           status === CopyStatusType.Failed
-            ? "basis-full text-sm text-error-on-machine"
+            ? "col-span-full text-sm text-error-on-machine"
             : "sr-only"
         }
       >

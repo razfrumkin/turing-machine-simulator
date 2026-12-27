@@ -50,7 +50,7 @@ Each has a line, a column and a message:
 
 - Code editor: syntax highlighting, line numbers, zoom, auto-closing `{` and `#`, Tab to indent, hover on a constant to see its definition
 - Compile button, with results in the console
-- Tape: input field, animated head, copy contents
+- Tape: typing on it, animated head, copy contents
 - Step, Run/Pause, Reset
 - Console: timestamped log of each step, clear button
 - Tutorial with copyable examples
@@ -66,12 +66,15 @@ The compiled machine keeps running. A small notice says the code has changed sin
 A typewriter with a paper tape, drawn flat and modern: no gradients or metal effects.
 
 - The tape runs edge to edge under a fixed print head and slides when the machine moves.
+- The tape is also the input. Click a cell or focus the tape and type: the head stays still and the paper moves. Enter or leaving the tape puts the text on it and goes back to the start, and Escape cancels. It can’t be changed during a run.
 - A symbol that the last step changed is printed in the accent color.
 - The machine is graphite in both themes. The accent is violet: `#b3a4ff` for the Run button, `#5a3fcf` for ink on the tape. Errors are always red.
 - Fonts: Courier Prime for the tape, the current state and the app title, IBM Plex Mono for code, Geist for everything else, including titles in the guide and about. They come from Fontsource packages and are built into the site.
+- Only Run is filled. Other buttons get a background on hover, and Compile is filled only when the code has changed.
+- The page is blurred and darker behind an open popup, except tooltips, which explain the code under them.
 - Tooltips are dark in both themes, with a thin border in the dark theme.
 - Reset, Step back and Step are icon buttons with an accessible name and a tooltip. Run has an icon and a label.
-- Desktop: machine on top, code on the left, console, guide and about in tabs on the right.
+- Desktop: machine on top, with the state and step count, the run controls and the copy button in one row under the tape, code on the left, console, guide and about in tabs on the right.
 
 ## About page
 
@@ -117,7 +120,7 @@ In v1:
 - B. Step back
 - C. Show current state, step count and a clear "halted" status
 - D. Highlight the active case in the editor while running
-- E. Load the bundled examples from a menu (today they exist only in the repo)
+- E. Load the bundled examples from a menu, grouped by kind (today they exist only in the repo)
 - F. Save one program in the browser: code, tape input and settings (today a refresh loses everything). Loading an example over unsaved changes asks first.
 - G. Errors underlined in the editor shortly after typing stops. A tooltip shows the message on hover, tap or keyboard focus, and Escape closes it. Compile still loads the machine onto the tape and logs the result.
 

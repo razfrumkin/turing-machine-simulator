@@ -22,9 +22,9 @@ export const KeyButton: FC<KeyButtonProps> = ({
 }) => {
   const enabledColors = isPrimary
     ? "bg-accent text-accent-ink hover:opacity-90"
-    : "bg-key hover:bg-key-hover";
+    : "hover:bg-key active:bg-key";
   const colors = isDisabled
-    ? "cursor-default bg-key-off text-key-off-ink"
+    ? `cursor-default text-key-off-ink ${isPrimary ? "bg-key-off" : ""}`
     : `${enabledColors} active:scale-96`;
 
   return (

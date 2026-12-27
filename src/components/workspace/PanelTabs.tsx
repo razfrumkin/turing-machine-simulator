@@ -65,7 +65,7 @@ export const PanelTabs: FC<PanelTabsProps> = ({
           aria-selected={panel === selected}
           aria-controls={getPanelId(panel)}
           tabIndex={panel === selected ? 0 : -1}
-          className="h-12 shrink-0 border-b-3 border-transparent px-3.5 font-medium text-soft outline-offset-[-4px] aria-selected:border-code-keyword aria-selected:text-ink"
+          className="h-12 shrink-0 border-b-2 border-transparent px-3.5 font-medium text-soft outline-offset-[-4px] aria-selected:border-ink aria-selected:text-ink"
           onClick={() => {
             onSelect(panel);
           }}

@@ -71,8 +71,13 @@ const replaceCode = (source: string): void => {
 };
 const tooltip = (): string | undefined =>
   document.querySelector(".cm-note")?.textContent;
+const pressOnTape = (key: string): void => {
+  fireEvent.keyDown(screen.getByLabelText("Tape input"), { key });
+};
 const typeInput = (text: string): void => {
-  fireEvent.change(screen.getByLabelText("Input"), { target: { value: text } });
+  fireEvent.change(screen.getByLabelText("Tape input"), {
+    target: { value: text },
+  });
 };
 
 const renderApp = async (): Promise<void> => {
@@ -162,7 +167,7 @@ test("resetting during a run stops it and leaves the input usable", async () => 
   expect(status()).toContain("Ready in state right. Tape: 1011.");
 
   typeInput("111");
-  press("Put on tape");
+  pressOnTape("Enter");
   expect(tape()).toBe("Tape: 111. The head reads '1'.");
 });
 
@@ -186,7 +191,7 @@ test("loading a new machine during a run stops the old one", async () => {
 test("keeps leading spaces in the input", async () => {
   await renderApp();
   typeInput("  1");
-  press("Put on tape");
+  pressOnTape("Enter");
 
   expect(tape()).toBe("Tape: 1. The head reads blank.");
 });
@@ -194,11 +199,53 @@ test("keeps leading spaces in the input", async () => {
 test("explains why a combined emoji can't go on the tape", async () => {
   await renderApp();
   typeInput("👨‍👩‍👧");
-  press("Put on tape");
 
-  expect(screen.getByRole("alert")).toHaveTextContent("several characters");
-  expect(screen.getByLabelText("Input")).toBeInvalid();
+  expect(screen.getByRole("alert")).toHaveTextContent("needs several cells");
+  expect(screen.getByLabelText("Tape input")).toHaveValue("1011");
+
+  pressOnTape("Enter");
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(tape()).toBe("Tape: 1011. The head reads '1'.");
+});
+
+test("puts typed text on the tape when the tape loses focus", async () => {
+  await renderApp();
+  typeInput("10");
+  expect(tape()).toBe("Tape: 1011. The head reads '1'.");
+
+  fireEvent.blur(screen.getByLabelText("Tape input"));
+  expect(tape()).toBe("Tape: 10. The head reads '1'.");
+});
+
+test("cancels typing on the tape with Escape", async () => {
+  await renderApp();
+  typeInput("10");
+  pressOnTape("Escape");
+
+  expect(screen.getByLabelText("Tape input")).toHaveValue("1011");
+  expect(tape()).toBe("Tape: 1011. The head reads '1'.");
+});
+
+test("keeps a run where it is when the tape is only visited", async () => {
+  await renderApp();
+  press("Step");
+  fireEvent.focus(screen.getByLabelText("Tape input"));
+  fireEvent.blur(screen.getByLabelText("Tape input"));
+
+  expect(status()).toContain("Paused. Step 1");
+});
+
+test("starts again from the result of a run", async () => {
+  await renderApp();
+  press("Run");
+  expect(screen.getByLabelText("Tape input")).toHaveAttribute("readonly");
+  wait(STEP_DELAY * 20);
+  expect(screen.getByLabelText("Tape input")).toHaveValue("1100");
+
+  pressOnTape("Enter");
+  expect(status()).toBe(
+    "Ready in state right. Tape: 1100. The head reads '1'.",
+  );
 });
 
 test("follows a speed change during a run", async () => {
@@ -345,7 +392,7 @@ test("logs stepping back, resetting and new input", async () => {
   press("Step");
   press("Reset");
   typeInput("111");
-  press("Put on tape");
+  pressOnTape("Enter");
 
   expect(logged().slice(2)).toEqual([
     "Stepped back to step 0",
@@ -420,7 +467,7 @@ test("copies a guide example that runs as it is", async () => {
   replaceCode(GUIDE_SAMPLES.addMark);
   press("Compile");
   typeInput("111");
-  press("Put on tape");
+  pressOnTape("Enter");
   press("Run");
   wait(STEP_DELAY * 20);
 
@@ -437,12 +484,23 @@ const chooseExample = (name: string): void => {
 const findSource = (name: string): string | undefined =>
   EXAMPLES.find((example) => example.name === name)?.source;
 
+test("closes the examples when the page behind them is clicked", async () => {
+  await renderApp();
+  fireEvent.click(exampleButton());
+  const scrim = document.querySelector(".scrim");
+
+  expect(scrim).not.toBeNull();
+  fireEvent.click(scrim ?? document.body);
+  expect(exampleButton()).toHaveAttribute("aria-expanded", "false");
+  expect(exampleButton()).toHaveFocus();
+});
+
 test("opens an example with its own tape", async () => {
   await renderApp();
   chooseExample("Copy a string");
 
   expect(editor().state.doc.toString()).toBe(findSource("Copy a string"));
-  expect(screen.getByLabelText("Input")).toHaveValue("111");
+  expect(screen.getByLabelText("Tape input")).toHaveValue("111");
   expect(status()).toBe("Ready in state each. Tape: 111. The head reads '1'.");
   expect(codeStatus()).toBe("Compiled");
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -476,7 +534,7 @@ test("brings back the program, the input and the settings", async () => {
   await renderApp();
   replaceCode("initial state mine {}");
   typeInput(" 01");
-  press("Put on tape");
+  pressOnTape("Enter");
   press("Larger text");
   fireEvent.change(screen.getByLabelText("Speed"), { target: { value: "5" } });
   const saved = Object.values(STORAGE_KEYS).map(
@@ -491,7 +549,7 @@ test("brings back the program, the input and the settings", async () => {
   await renderApp();
 
   expect(editor().state.doc.toString()).toBe("initial state mine {}");
-  expect(screen.getByLabelText("Input")).toHaveValue(" 01");
+  expect(screen.getByLabelText("Tape input")).toHaveValue(" 01");
   expect(screen.getByLabelText("Speed")).toHaveValue("5");
   expect(useSettingsStore.getState().fontSize).toBe(18);
   expect(status()).toBe("Halted in state mine after 0 steps. Tape: 01.");
@@ -614,7 +672,7 @@ test("says one step, not one steps", async () => {
 test("tells screen readers what's on the tape after it changes", async () => {
   await renderApp();
   typeInput("11");
-  press("Put on tape");
+  pressOnTape("Enter");
 
   expect(status()).toBe("Ready in state right. Tape: 11. The head reads '1'.");
 });

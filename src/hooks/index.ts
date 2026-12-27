@@ -5,4 +5,5 @@ export * from "./useCopy";
 export * from "./useDiagnostics";
 export * from "./useLoadProgram";
 export * from "./useRunTimer";
+export * from "./useTapeEditor";
 export * from "./useTheme";

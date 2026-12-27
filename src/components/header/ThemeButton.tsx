@@ -13,7 +13,7 @@ export const ThemeButton: FC<ThemeButtonProps> = () => {
       type="button"
       aria-label={label}
       title={label}
-      className="grid size-11 shrink-0 place-items-center rounded-control bg-key outline-machine-ink hover:bg-key-hover"
+      className="grid size-11 shrink-0 place-items-center rounded-control outline-machine-ink hover:bg-key active:bg-key"
       onClick={toggleTheme}
     >
       <Contrast aria-hidden="true" size={20} />

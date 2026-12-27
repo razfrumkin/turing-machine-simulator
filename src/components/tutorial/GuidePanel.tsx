@@ -21,7 +21,7 @@ export const GuidePanel: FC<GuidePanelProps> = ({ compiler }) => (
     <TextSection title="Try an example">
       <p>
         Every example here is a whole program. Copy it, paste it over the code
-        and press Compile. Type a tape in Input, press Put on tape, then Run.
+        and press Compile. Type on the tape, press Enter, then Run.
       </p>
     </TextSection>
     <TextSection title="Write a state">

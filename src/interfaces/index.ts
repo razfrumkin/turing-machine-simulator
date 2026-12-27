@@ -12,3 +12,4 @@ export * from "./Session";
 export * from "./SettingsStore";
 export * from "./Tape";
 export * from "./TapeCell";
+export * from "./TapeEdit";
