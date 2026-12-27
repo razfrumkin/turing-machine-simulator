@@ -3,9 +3,9 @@
 use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
-use crate::info::CompilerInfo;
+use crate::CompileResult;
 
-#[wasm_bindgen(js_name = compilerInfo)]
-pub fn compiler_info() -> Result<Ts<CompilerInfo>, JsError> {
-    Ok(CompilerInfo::current().into_ts()?)
+#[wasm_bindgen]
+pub fn compile(source: &str) -> Result<Ts<CompileResult>, JsError> {
+    Ok(crate::compile(source).into_ts()?)
 }

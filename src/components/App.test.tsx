@@ -10,13 +10,11 @@ beforeEach(() => {
 });
 
 test("says the compiler is loading, then ready", async () => {
-  vi.mocked(loadCompiler).mockResolvedValue({ version: "1.2.3" });
+  vi.mocked(loadCompiler).mockResolvedValue({ compile: vi.fn() });
   render(<App />);
 
   expect(screen.getByText("Loading the compiler…")).toBeInTheDocument();
-  expect(
-    await screen.findByText("Compiler 1.2.3 is ready."),
-  ).toBeInTheDocument();
+  expect(await screen.findByText("The compiler is ready.")).toBeInTheDocument();
 });
 
 test("tells the user when the compiler fails to load", async () => {

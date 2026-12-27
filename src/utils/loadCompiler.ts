@@ -1,7 +1,8 @@
-import initialize, { compilerInfo, type CompilerInfo } from "@compiler";
+import initialize, { compile } from "@compiler";
+import type { Compiler } from "@/interfaces";
 
-export const loadCompiler = async (): Promise<CompilerInfo> => {
+export const loadCompiler = async (): Promise<Compiler> => {
   await initialize();
 
-  return compilerInfo();
+  return { compile };
 };

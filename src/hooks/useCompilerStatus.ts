@@ -14,9 +14,9 @@ export const useCompilerStatus = (): UseCompilerStatus => {
     let isActive = true;
 
     loadCompiler().then(
-      (info) => {
+      (compiler) => {
         if (isActive) {
-          setStatus({ type: CompilerStatusType.Ready, info });
+          setStatus({ type: CompilerStatusType.Ready, compiler });
         }
       },
       (error: unknown) => {
