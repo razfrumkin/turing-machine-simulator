@@ -28,7 +28,7 @@
   --color-print-new: #5a3fcf;
   --color-print-error: #b3261a;
 
-  --color-ground: light-dark(#f0f0f2, #151618);
+  --color-ground: light-dark(#f0f0f2, #0d0e0f);
   --color-ink: light-dark(#17181a, #ececee);
   --color-error-on-machine: #ff8a78;
 

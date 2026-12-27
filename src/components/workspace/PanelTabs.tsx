@@ -12,6 +12,8 @@ interface PanelTabsProps {
 const PANEL_LABELS: Readonly<Record<PanelType, string>> = {
   [PanelType.Code]: "Code",
   [PanelType.Console]: "Console",
+  [PanelType.Guide]: "Guide",
+  [PanelType.About]: "About",
 };
 
 export const PanelTabs: FC<PanelTabsProps> = ({
@@ -52,7 +54,7 @@ export const PanelTabs: FC<PanelTabsProps> = ({
     <div
       role="tablist"
       aria-label="Panels"
-      className="flex shrink-0 border-b border-rule bg-sheet px-2 desk:col-start-2"
+      className="flex shrink-0 overflow-x-auto border-b border-rule bg-sheet px-2 desk:col-start-2"
     >
       {panels.map((panel) => (
         <button
@@ -63,7 +65,7 @@ export const PanelTabs: FC<PanelTabsProps> = ({
           aria-selected={panel === selected}
           aria-controls={getPanelId(panel)}
           tabIndex={panel === selected ? 0 : -1}
-          className="h-12 border-b-3 border-transparent px-3.5 font-medium text-soft outline-offset-[-4px] aria-selected:border-code-keyword aria-selected:text-ink"
+          className="h-12 shrink-0 border-b-3 border-transparent px-3.5 font-medium text-soft outline-offset-[-4px] aria-selected:border-code-keyword aria-selected:text-ink"
           onClick={() => {
             onSelect(panel);
           }}

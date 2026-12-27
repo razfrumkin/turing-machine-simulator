@@ -2,6 +2,7 @@ import { type FC, useId, useState } from "react";
 import { useMediaQuery } from "usehooks-ts";
 import { ConsolePanel } from "@/components/console";
 import { CodePanel } from "@/components/editor";
+import { AboutPanel, GuidePanel } from "@/components/tutorial";
 import { PanelTabs } from "@/components/workspace/PanelTabs";
 import { DESKTOP_QUERY } from "@/constants";
 import { PanelType } from "@/enums";
@@ -11,7 +12,9 @@ interface WorkspaceProps {
   readonly compiler: Compiler | null;
 }
 
-const SIDE_PANELS = [PanelType.Console];
+const SIDE_PANELS = [PanelType.Console, PanelType.Guide, PanelType.About];
+const TEXT_PANEL =
+  "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-sheet desk:col-start-2";
 const ALL_PANELS = [PanelType.Code, ...SIDE_PANELS];
 
 /**
@@ -54,6 +57,22 @@ export const Workspace: FC<WorkspaceProps> = ({ compiler }) => {
         className={`min-h-0 min-w-0 flex-1 flex-col desk:col-start-2 ${selected === PanelType.Console ? "flex" : "hidden"}`}
       >
         <ConsolePanel />
+      </div>
+      <div
+        id={getPanelId(PanelType.Guide)}
+        role="tabpanel"
+        aria-labelledby={getTabId(PanelType.Guide)}
+        className={`${TEXT_PANEL} ${selected === PanelType.Guide ? "" : "hidden"}`}
+      >
+        <GuidePanel compiler={compiler} />
+      </div>
+      <div
+        id={getPanelId(PanelType.About)}
+        role="tabpanel"
+        aria-labelledby={getTabId(PanelType.About)}
+        className={`${TEXT_PANEL} ${selected === PanelType.About ? "" : "hidden"}`}
+      >
+        <AboutPanel />
       </div>
     </div>
   );

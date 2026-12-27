@@ -2,7 +2,12 @@ import { EditorView } from "@codemirror/view";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "@/components";
-import { CHECK_DELAY, CONSOLE_LIMIT } from "@/constants";
+import {
+  CHECK_DELAY,
+  CONSOLE_LIMIT,
+  COPY_MESSAGE_TIME,
+  GUIDE_SAMPLES,
+} from "@/constants";
 import { useConsoleStore, useMachineStore, useProgramStore } from "@/stores";
 import { loadTestCompiler } from "@/test";
 import { loadCompiler } from "@/utils/loadCompiler";
@@ -369,4 +374,31 @@ test("moves between tabs with the arrow keys", async () => {
   expect(consoleTab).toHaveFocus();
   expect(consoleTab).toHaveAttribute("aria-selected", "true");
   expect(code).toHaveAttribute("tabindex", "-1");
+});
+
+test("copies a guide example that runs as it is", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  await renderApp();
+  fireEvent.click(screen.getByRole("tab", { name: "Guide" }));
+  await act(async () => {
+    press("Copy Add a one to the end");
+    await vi.advanceTimersByTimeAsync(0);
+  });
+
+  expect(writeText).toHaveBeenCalledExactlyOnceWith(GUIDE_SAMPLES.addMark);
+  expect(screen.getByText("Copied")).toBeVisible();
+
+  wait(COPY_MESSAGE_TIME);
+  expect(screen.queryByText("Copied")).toBeNull();
+  vi.unstubAllGlobals();
+
+  replaceCode(GUIDE_SAMPLES.addMark);
+  press("Compile");
+  typeInput("111");
+  press("Put on tape");
+  press("Run");
+  wait(STEP_DELAY * 20);
+
+  expect(status()).toBe("Halted in state done after 4 steps. Tape: 1111.");
 });
