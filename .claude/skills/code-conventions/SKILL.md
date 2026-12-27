@@ -16,11 +16,11 @@ Anything a tool can enforce belongs in its config, not only here. If a rule keep
 
 ## Structure
 
-- `src` is organized by kind: `components`, `stores`, `hooks`, `contexts`, `providers`, `constants`, `utils`, `types`, `interfaces`, `enums`, plus `machine` for the step engine. Add `classes` only if a class is really needed. `components` is grouped by area: `editor`, `tape`, `console`, `tutorial`, `shared`.
+- `src` is organized by kind: `components`, `stores`, `hooks`, `contexts`, `providers`, `constants`, `utils`, `types`, `interfaces`, `enums`. Add `classes` only if a class is really needed. `components` is grouped by area: `editor`, `tape`, `console`, `tutorial`, `shared`. Related utils get their own folder too, such as `utils/machine` for the step engine.
 - One util, hook, store, context, provider, constant, enum, shared type or shared interface per file. A component's props interface stays in the component's file.
 - Every folder has an `index.ts` that re-exports its files. Only `index.ts` uses relative paths (`export * from "./doStuff"`).
 - Everywhere else, import through the `@/` alias for `src`, never `./` or `../`. From another folder, import the folder: `@/utils`. From the same folder, import the file: `@/utils/doStuff`, because going through its own `index.ts` creates a cycle.
-- `machine` never imports from the React folders.
+- `utils/machine` is pure. It never imports from the React folders or from other utils.
 - Named exports only, except where a tool requires a default.
 - Tests sit next to the code: `doStuff.ts`, `doStuff.test.ts`.
 
@@ -151,5 +151,5 @@ export const useSomething = ({ field1 }: UseSomethingProps): UseSomething => {
 
 - Name the behavior: `halts when no case matches`.
 - Write a failing test before fixing a bug.
-- Test `compiler` and `machine` thoroughly through their public functions. Test UI through what the user sees and does.
+- Test `compiler` and `utils/machine` thoroughly through their public functions. Test UI through what the user sees and does.
 - No real timers or snapshots.

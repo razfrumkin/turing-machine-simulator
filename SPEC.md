@@ -105,10 +105,11 @@ Later, not in v1: state diagram view, sharing a machine by link.
 ```
 compiler/       Rust crate, compiled to WebAssembly: lexer, parser, diagnostics
 src/
-  machine/      pure step(machine, config) -> config, in TypeScript
   components/   grouped by area: editor, tape, console, tutorial, shared
   stores/       Zustand stores: shared state
-  hooks/  contexts/  providers/  constants/  utils/  types/  interfaces/  enums/
+  utils/
+    machine/    pure step engine: step(transitions, configuration) -> next configuration
+  hooks/  contexts/  providers/  constants/  types/  interfaces/  enums/
 ```
 
 - The compiler is Rust. It takes source text and returns a machine or a list of diagnostics. The step engine is TypeScript.

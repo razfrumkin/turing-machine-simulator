@@ -28,6 +28,13 @@ const RESTRICTED_SYNTAX = [
   },
 ];
 
+const NO_RELATIVE_IMPORTS = {
+  regex: "^\\.{1,2}(/|$)",
+  message: "Import through @/ instead.",
+};
+
+const PURE = "The machine is pure: no React, DOM, timers or I/O.";
+
 export default defineConfig(
   globalIgnores(["dist", "compiler", "private"]),
   { linterOptions: { noInlineConfig: true } },
@@ -83,13 +90,37 @@ export default defineConfig(
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/**/index.ts"],
     rules: {
+      "no-restricted-imports": ["error", { patterns: [NO_RELATIVE_IMPORTS] }],
+    },
+  },
+  {
+    files: ["src/utils/machine/**/*.ts"],
+    ignores: ["src/utils/machine/index.ts", "**/*.test.ts"],
+    rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { regex: "^\\.{1,2}(/|$)", message: "Import through @/ instead." },
+            NO_RELATIVE_IMPORTS,
+            {
+              regex:
+                "^(react|zustand|motion|@/(components|stores|hooks|contexts|providers|utils(?!/machine/)))",
+              message: PURE,
+            },
           ],
         },
+      ],
+      "no-restricted-globals": [
+        "error",
+        ...[
+          "window",
+          "document",
+          "localStorage",
+          "fetch",
+          "setTimeout",
+          "setInterval",
+          "requestAnimationFrame",
+        ].map((name) => ({ name, message: PURE })),
       ],
     },
   },

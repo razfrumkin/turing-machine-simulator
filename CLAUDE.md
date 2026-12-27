@@ -7,7 +7,7 @@ React + strict TypeScript + Vite + Vitest + Tailwind CSS, with a Rust compiler r
 
 ## Always
 
-- `compiler/` (Rust) and `src/machine` (TypeScript) are pure: no React, DOM, timers or I/O.
+- `compiler/` (Rust) and `src/utils/machine` (TypeScript) are pure: no React, DOM, timers or I/O.
 - The Wasm output is generated. Never edit or commit it.
 - No `any`, no `!` assertions, no `@ts-ignore`, no disabled lint rules. Fix the type instead.
 - Fix the cause of a failing check. Never loosen a config or weaken a test to make it pass.

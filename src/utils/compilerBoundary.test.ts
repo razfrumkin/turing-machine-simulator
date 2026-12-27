@@ -1,10 +1,7 @@
-import initialize, { compile } from "@compiler";
-import wasmUrl from "@compiler/compiler_bg.wasm?url&inline";
-import { beforeAll, expect, test } from "vitest";
+import { expect, test } from "vitest";
+import { loadTestCompiler } from "@/test";
 
-beforeAll(async () => {
-  await initialize({ module_or_path: wasmUrl });
-});
+const { compile } = await loadTestCompiler();
 
 test("returns a machine as plain data", () => {
   expect(compile("initial state a { '😀' / '1', R -> self }")).toEqual({
