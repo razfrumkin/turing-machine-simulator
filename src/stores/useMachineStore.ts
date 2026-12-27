@@ -77,21 +77,16 @@ export const useMachineStore = create<MachineStore>()(
         session: null,
         isRunning: false,
         input: DEFAULT_EXAMPLE.input,
-        draft: DEFAULT_EXAMPLE.input,
         speed: 2,
         loadMachine: (machine) => {
           set(({ session, input }) => startOver(session, machine, input));
         },
-        setDraft: (draft) => {
-          set({ draft });
-        },
         prepareInput: (input) => {
-          set({ input, draft: input });
+          set({ input });
         },
-        loadDraft: () => {
-          const { draft } = get();
-          set(({ session }) => startOver(session, session?.machine, draft));
-          log({ type: ConsoleEventType.InputLoaded, input: draft });
+        loadInput: (input) => {
+          set(({ session }) => startOver(session, session?.machine, input));
+          log({ type: ConsoleEventType.InputLoaded, input });
         },
         reset: () => {
           set(({ session, input }) =>
@@ -133,12 +128,9 @@ export const useMachineStore = create<MachineStore>()(
       storage: createSavedState(),
       partialize: ({ input, speed }) => ({ input, speed }),
       merge: (saved, current) => {
-        const input = readSaved(saved, "input", isString, current.input);
-
         return {
           ...current,
-          input,
-          draft: input,
+          input: readSaved(saved, "input", isString, current.input),
           speed: readSaved(saved, "speed", isSpeed, current.speed),
         };
       },

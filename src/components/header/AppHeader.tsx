@@ -16,7 +16,7 @@ export const AppHeader: FC<AppHeaderProps> = ({ compiler }) => (
     >
       Skip to the code
     </a>
-    <div className="flex h-14 items-center gap-2 short:h-12 desk:h-16">
+    <div className="-mr-2 flex h-14 items-center gap-1 short:h-12 desk:h-16">
       <h1 className="min-w-0 flex-1 pt-1 font-type leading-tight font-bold desk:text-2xl">
         Turing machine
       </h1>

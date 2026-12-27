@@ -13,4 +13,5 @@ export * from "./panelSplit";
 export * from "./speeds";
 export * from "./storageKeys";
 export * from "./tapeReach";
+export * from "./tooltipDelay";
 export * from "./workspaceId";

@@ -8,15 +8,12 @@ export interface MachineStore {
   readonly isRunning: boolean;
   /** What the tape starts with. */
   readonly input: string;
-  /** What's typed in the input field, which may not be on the tape yet. */
-  readonly draft: string;
   readonly speed: Speed;
   readonly loadMachine: (machine: Machine) => void;
-  readonly setDraft: (draft: string) => void;
   /** Sets the input for the next machine, without touching this one. */
   readonly prepareInput: (input: string) => void;
-  /** Puts the draft on the tape. */
-  readonly loadDraft: () => void;
+  /** Puts new text on the tape and goes back to the start. */
+  readonly loadInput: (input: string) => void;
   readonly reset: () => void;
   readonly stepForward: () => void;
   readonly stepBack: () => void;

@@ -12,8 +12,9 @@ Write a Turing machine in a small language, compile it, and watch it run on a pa
 - A code editor with syntax colors and errors underlined as you type
 - The case that runs next is highlighted in the code
 - A console that logs every step
-- Four example programs, a guide to the language, and an introduction to Turing machines
+- Twelve example programs, from adding one to a busy beaver, a guide to the language, and an introduction to Turing machines
 - Light and dark themes
+- Type straight onto the tape, like on a typewriter
 - Your program, tape input and settings are saved in the browser
 - Works with a keyboard and is built for screen readers, aiming for WCAG 2.2 AA
 

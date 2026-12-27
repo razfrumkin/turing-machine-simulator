@@ -19,12 +19,11 @@
   --color-machine-ink: #ffffff;
   --color-roller: #0f1011;
   --color-key: #37383b;
-  --color-key-hover: #494a4e;
   --color-key-border: #777a81;
   --color-key-off: #292a2d;
   --color-key-off-ink: #85878d;
   --color-menu: #2a2c30;
-  --color-menu-soft: #a5a8af;
+  --color-machine-soft: #a5a8af;
   --color-accent: #b3a4ff;
   --color-accent-ink: #17181a;
 
@@ -112,19 +111,22 @@
   }
 }
 
-/* Sprocket holes along both edges, and a thin line between cells. */
+/* Behind an open popup. */
+@utility scrim {
+  background-color: rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: rgb(0 0 0 / 0.8);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* A thin line between cells. */
 @utility tape-paper {
   background:
-    radial-gradient(
-      circle at 50% 11%,
-      var(--color-roller) calc(var(--spacing-cell) * 0.06),
-      transparent calc(var(--spacing-cell) * 0.07)
-    ),
-    radial-gradient(
-      circle at 50% 89%,
-      var(--color-roller) calc(var(--spacing-cell) * 0.06),
-      transparent calc(var(--spacing-cell) * 0.07)
-    ),
     linear-gradient(90deg, rgb(23 24 26 / 0.14) 1px, transparent 1px) 0 50% /
       100% 56% no-repeat,
     var(--color-paper);

@@ -63,6 +63,7 @@ export const CodePanel: FC<CodePanelProps> = ({ compiler }) => {
       <CodeToolbar
         message={describe()}
         canCompile={compiler !== null}
+        isCompiled={isCompiled}
         fontSize={fontSize}
         onFontSizeChange={setFontSize}
         onCompile={handleCompile}
