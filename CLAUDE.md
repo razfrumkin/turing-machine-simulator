@@ -41,7 +41,8 @@ The user is also doing this to learn Claude Code, so briefly explain workflow ch
 
 ## Tools
 
-- UI work: always load the installed design skills that fit before designing or building. `emil-design-eng` is the main one, `mobile-native` for the phone layout, `ui-research` before the mockup, `gestures` for dragging, `break-ui` and `fix-layout-shift` to check the result, `web-design-guidelines` for the final review.
+- UI work: always load the installed design skills that fit before designing or building. `emil-design-eng` is the main one, `mobile-native` for the phone layout, `ui-research` before the mockup, `gestures` for dragging, `break-ui` and `fix-layout-shift` to check the result, `web-design-guidelines` for accessibility and the final review.
 - Playwright MCP: check UI changes in a real browser.
+- Accessibility: after a UI change, load `node_modules/axe-core/axe.min.js` into the page with Playwright and run it with the WCAG 2.2 AA tags, in both themes, at desktop and phone widths, on every tab. Also try the change with only the keyboard. Automated checks miss a lot.
 - Needs Node 22.22 or later, Rust with the `wasm32-unknown-unknown` target, and `wasm-pack`; the user's default is Node 24 through nvm.
 - This folder's name starts with an invisible control character (0x15), so typed absolute paths fail. Use relative paths, and never chain commands after a `cd` that might fail.

@@ -13,6 +13,7 @@ const getStyle = (type: ConsoleEventType): string => {
       return "text-error";
     case ConsoleEventType.Halted:
       return "font-semibold";
+    case ConsoleEventType.ExampleLoaded:
     case ConsoleEventType.Compiled:
     case ConsoleEventType.InputLoaded:
     case ConsoleEventType.Stepped:
@@ -23,7 +24,7 @@ const getStyle = (type: ConsoleEventType): string => {
 };
 
 const ConsoleLineView: FC<ConsoleLineProps> = ({ entry: { time, event } }) => (
-  <li className="flex gap-2 py-0.5">
+  <li translate="no" className="flex gap-2 py-0.5">
     <time
       dateTime={new Date(time).toISOString()}
       className="shrink-0 text-soft"

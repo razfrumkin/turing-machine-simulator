@@ -3,6 +3,10 @@ import type { ConsoleEventType } from "@/enums";
 
 export type ConsoleEvent =
   | {
+      readonly type: typeof ConsoleEventType.ExampleLoaded;
+      readonly name: string;
+    }
+  | {
       readonly type: typeof ConsoleEventType.Compiled;
       readonly stateCount: number;
     }

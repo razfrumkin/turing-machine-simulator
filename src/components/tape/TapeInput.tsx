@@ -1,20 +1,21 @@
-import { type FC, type SubmitEvent, useId, useState } from "react";
+import { type FC, type SubmitEvent, useId } from "react";
 import { useMachineStore } from "@/stores";
 import { findCombinedCharacter } from "@/utils";
 
 interface TapeInputProps {}
 
 export const TapeInput: FC<TapeInputProps> = () => {
-  const loadInput = useMachineStore((state) => state.loadInput);
-  const [text, setText] = useState(useMachineStore.getState().input);
+  const draft = useMachineStore((state) => state.draft);
+  const setDraft = useMachineStore((state) => state.setDraft);
+  const loadDraft = useMachineStore((state) => state.loadDraft);
   const errorId = useId();
-  const combined = findCombinedCharacter(text);
+  const combined = findCombinedCharacter(draft);
 
   const handleSubmit = (event: SubmitEvent): void => {
     event.preventDefault();
 
     if (combined === null) {
-      loadInput(text);
+      loadDraft();
     }
   };
 
@@ -26,8 +27,10 @@ export const TapeInput: FC<TapeInputProps> = () => {
       <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
         Input
         <input
-          className="h-11 min-w-0 flex-1 rounded-control bg-key px-3 font-mono text-base outline-machine-ink"
-          value={text}
+          className="h-11 min-w-0 flex-1 rounded-control border border-key-border bg-key px-3 font-mono text-base outline-machine-ink"
+          value={draft}
+          name="input"
+          translate="no"
           autoCapitalize="none"
           autoComplete="off"
           autoCorrect="off"
@@ -36,7 +39,7 @@ export const TapeInput: FC<TapeInputProps> = () => {
           aria-invalid={combined !== null}
           aria-describedby={combined === null ? undefined : errorId}
           onChange={(event) => {
-            setText(event.target.value);
+            setDraft(event.target.value);
           }}
         />
       </label>

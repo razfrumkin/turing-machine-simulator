@@ -1,14 +1,28 @@
 import { EditorView } from "@codemirror/view";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "@/components";
 import {
   CHECK_DELAY,
   CONSOLE_LIMIT,
   COPY_MESSAGE_TIME,
+  EXAMPLES,
   GUIDE_SAMPLES,
+  STORAGE_KEYS,
 } from "@/constants";
-import { useConsoleStore, useMachineStore, useProgramStore } from "@/stores";
+import {
+  useConsoleStore,
+  useMachineStore,
+  useProgramStore,
+  useSettingsStore,
+} from "@/stores";
 import { loadTestCompiler } from "@/test";
 import { loadCompiler } from "@/utils/loadCompiler";
 
@@ -68,12 +82,18 @@ const renderApp = async (): Promise<void> => {
   });
 };
 
+const resetStores = (): void => {
+  useConsoleStore.setState(useConsoleStore.getInitialState(), true);
+  useMachineStore.setState(useMachineStore.getInitialState(), true);
+  useProgramStore.setState(useProgramStore.getInitialState(), true);
+  useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+  localStorage.clear();
+};
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(loadCompiler).mockResolvedValue(compiler);
-  useMachineStore.setState(useMachineStore.getInitialState(), true);
-  useConsoleStore.setState(useConsoleStore.getInitialState(), true);
-  useProgramStore.setState(useProgramStore.getInitialState(), true);
+  resetStores();
 });
 
 afterEach(() => {
@@ -401,4 +421,114 @@ test("copies a guide example that runs as it is", async () => {
   wait(STEP_DELAY * 20);
 
   expect(status()).toBe("Halted in state done after 4 steps. Tape: 1111.");
+});
+
+const chooseExample = (name: string): void => {
+  fireEvent.change(screen.getByLabelText("Example program"), {
+    target: { value: name },
+  });
+};
+
+test("opens an example with its own tape", async () => {
+  await renderApp();
+  chooseExample("Copy a string");
+
+  expect(editor().state.doc.toString()).toBe(EXAMPLES[1]?.source);
+  expect(screen.getByLabelText("Input")).toHaveValue("111");
+  expect(status()).toBe("Ready. Step 0, state each, the head reads '1'.");
+  expect(codeStatus()).toBe("Compiled");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("asks before an example replaces the user's code", async () => {
+  await renderApp();
+  replaceCode(TYPO);
+  chooseExample("Even or odd");
+
+  expect(screen.getByRole("dialog")).toHaveAccessibleName("Replace your code?");
+  press("Keep my code");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(editor().state.doc.toString()).toBe(TYPO);
+
+  chooseExample("Even or odd");
+  press("Replace my code");
+  expect(editor().state.doc.toString()).toBe(EXAMPLES[2]?.source);
+});
+
+/** What the stores do when the page opens. */
+const readStorage = async (): Promise<void> => {
+  await act(async () => {
+    await useMachineStore.persist.rehydrate();
+    await useProgramStore.persist.rehydrate();
+    await useSettingsStore.persist.rehydrate();
+  });
+};
+
+test("brings back the program, the input and the settings", async () => {
+  await renderApp();
+  replaceCode("initial state mine {}");
+  typeInput(" 01");
+  press("Put on tape");
+  press("Larger text");
+  fireEvent.change(screen.getByLabelText("Speed"), { target: { value: "5" } });
+  const saved = Object.values(STORAGE_KEYS).map(
+    (key) => [key, localStorage.getItem(key) ?? ""] as const,
+  );
+  cleanup();
+  resetStores();
+  saved.forEach(([key, value]) => {
+    localStorage.setItem(key, value);
+  });
+  await readStorage();
+  await renderApp();
+
+  expect(editor().state.doc.toString()).toBe("initial state mine {}");
+  expect(screen.getByLabelText("Input")).toHaveValue(" 01");
+  expect(screen.getByLabelText("Speed")).toHaveValue("5");
+  expect(useSettingsStore.getState().fontSize).toBe(18);
+  expect(status()).toBe("Halted in state mine after 0 steps. Tape: 01.");
+});
+
+test.each([
+  '{"state":{"source":5,"speed":3,"fontSize":-1,"theme":"blue"},"version":0}',
+  '{"state":null,"version":0}',
+])("ignores damaged saved data: %s", async (damaged) => {
+  Object.values(STORAGE_KEYS).forEach((key) => {
+    localStorage.setItem(key, damaged);
+  });
+  await readStorage();
+  await renderApp();
+
+  expect(editor().state.doc.toString()).toBe(EXAMPLES[0]?.source);
+  expect(useMachineStore.getState().speed).toBe(2);
+  expect(useSettingsStore.getState()).toMatchObject({
+    fontSize: 16,
+    theme: "system",
+  });
+});
+
+test("keeps working when the browser can't save", async () => {
+  const logError = vi.spyOn(console, "error").mockReturnValue();
+  const setItem = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+  await renderApp();
+  replaceCode("initial state other {}");
+  press("Compile");
+
+  expect(status()).toContain("Halted in state other");
+  expect(logError).toHaveBeenCalled();
+  setItem.mockRestore();
+  logError.mockRestore();
+});
+
+test("switches the theme, then goes back to following the system", async () => {
+  await renderApp();
+  press("Use the dark theme");
+  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+
+  press("Use the light theme");
+  expect(document.documentElement).toHaveAttribute("data-theme", "system");
 });

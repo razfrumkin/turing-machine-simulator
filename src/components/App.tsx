@@ -1,5 +1,6 @@
 import { MotionConfig } from "motion/react";
 import type { FC } from "react";
+import { AppHeader } from "@/components/header";
 import { MachineStatus, RunControls, Tape, TapeInput } from "@/components/tape";
 import { Workspace } from "@/components/workspace";
 import { CompilerStatusType } from "@/enums";
@@ -17,11 +18,7 @@ export const App: FC<AppProps> = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex h-dvh flex-col">
-        <header className="shrink-0 bg-machine px-4 pt-[env(safe-area-inset-top)] text-machine-ink desk:px-6">
-          <h1 className="flex h-14 items-center pt-1 font-type font-bold desk:h-16 desk:text-2xl">
-            Turing machine
-          </h1>
-        </header>
+        <AppHeader compiler={compiler} />
         <main className="contents">
           <section
             aria-label="Machine"

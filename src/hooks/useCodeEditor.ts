@@ -34,13 +34,14 @@ export const useCodeEditor = ({
   fontSize,
 }: UseCodeEditorProps): UseCodeEditor => {
   const [view, setView] = useState<EditorView | null>(null);
+  const source = useProgramStore((state) => state.source);
   const activeCase = useActiveCase();
 
   const containerRef = useCallback((parent: HTMLDivElement) => {
-    const { source, setSource } = useProgramStore.getState();
+    const { source: doc, setSource } = useProgramStore.getState();
     const newView = new EditorView({
       parent,
-      doc: source,
+      doc,
       extensions: createEditorExtensions({ onChange: setSource }),
     });
     setView(newView);
@@ -50,6 +51,20 @@ export const useCodeEditor = ({
       setView(null);
     };
   }, []);
+
+  useEffect(() => {
+    // The newest code, because this one can be behind someone typing fast.
+    const newest = useProgramStore.getState().source;
+
+    // An example was opened. One change, so undo brings the old code back.
+    if (view !== null && view.state.doc.toString() !== newest) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: newest },
+        selection: { anchor: 0 },
+        scrollIntoView: true,
+      });
+    }
+  }, [view, source]);
 
   useEffect(() => {
     if (compiler !== null) {

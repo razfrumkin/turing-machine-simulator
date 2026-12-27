@@ -74,7 +74,10 @@ export const CodeSample: FC<CodeSampleProps> = ({ name, source, compiler }) => {
           )}
         </button>
       </figcaption>
-      <pre className="overflow-x-auto px-3.5 pb-3 font-mono text-sm leading-relaxed">
+      <pre
+        translate="no"
+        className="px-3.5 pb-3 font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap"
+      >
         <code>{compiler === null ? source : colorCode(source, compiler)}</code>
       </pre>
     </figure>

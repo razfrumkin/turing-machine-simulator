@@ -1,9 +1,8 @@
-import { type CSSProperties, type FC, useState } from "react";
+import type { CSSProperties, FC } from "react";
 import { CodeToolbar } from "@/components/editor/CodeToolbar";
-import { FONT_SIZE } from "@/constants";
 import { useCodeEditor, useDiagnostics } from "@/hooks";
 import type { Compiler } from "@/interfaces";
-import { useProgramStore } from "@/stores";
+import { useProgramStore, useSettingsStore } from "@/stores";
 import { formatCount } from "@/utils";
 import { showProblem } from "@/utils/editor";
 
@@ -13,7 +12,8 @@ interface CodePanelProps {
 }
 
 export const CodePanel: FC<CodePanelProps> = ({ compiler }) => {
-  const [fontSize, setFontSize] = useState(FONT_SIZE.initial);
+  const fontSize = useSettingsStore((state) => state.fontSize);
+  const setFontSize = useSettingsStore((state) => state.setFontSize);
   const { checkedSource, diagnostics } = useDiagnostics({ compiler });
   const { containerRef, view } = useCodeEditor({
     compiler,
@@ -67,7 +67,12 @@ export const CodePanel: FC<CodePanelProps> = ({ compiler }) => {
         onFontSizeChange={setFontSize}
         onCompile={handleCompile}
       />
-      <div ref={containerRef} className="min-h-0 flex-1" style={style} />
+      <div
+        ref={containerRef}
+        translate="no"
+        className="min-h-0 flex-1"
+        style={style}
+      />
     </section>
   );
 };

@@ -1,3 +1,4 @@
+import { AArrowDown, AArrowUp } from "lucide-react";
 import type { FC } from "react";
 import { FONT_SIZE } from "@/constants";
 
@@ -10,7 +11,7 @@ interface CodeToolbarProps {
 }
 
 const SIZE_BUTTON =
-  "h-11 min-w-11 rounded-control text-sm hover:bg-ground aria-disabled:cursor-default aria-disabled:text-soft aria-disabled:hover:bg-transparent";
+  "grid size-11 place-items-center rounded-control hover:bg-ground aria-disabled:cursor-default aria-disabled:text-soft aria-disabled:hover:bg-transparent";
 
 export const CodeToolbar: FC<CodeToolbarProps> = ({
   message,
@@ -39,7 +40,7 @@ export const CodeToolbar: FC<CodeToolbarProps> = ({
           }
         }}
       >
-        A−
+        <AArrowDown aria-hidden="true" size={20} />
       </button>
       <button
         type="button"
@@ -53,7 +54,7 @@ export const CodeToolbar: FC<CodeToolbarProps> = ({
           }
         }}
       >
-        A+
+        <AArrowUp aria-hidden="true" size={20} />
       </button>
       <button
         type="button"

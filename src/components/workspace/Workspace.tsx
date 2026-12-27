@@ -4,7 +4,7 @@ import { ConsolePanel } from "@/components/console";
 import { CodePanel } from "@/components/editor";
 import { AboutPanel, GuidePanel } from "@/components/tutorial";
 import { PanelTabs } from "@/components/workspace/PanelTabs";
-import { DESKTOP_QUERY } from "@/constants";
+import { DESKTOP_QUERY, WORKSPACE_ID } from "@/constants";
 import { PanelType } from "@/enums";
 import type { Compiler } from "@/interfaces";
 
@@ -13,8 +13,8 @@ interface WorkspaceProps {
 }
 
 const SIDE_PANELS = [PanelType.Console, PanelType.Guide, PanelType.About];
-const TEXT_PANEL =
-  "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-sheet desk:col-start-2";
+const SIDE_PANEL =
+  "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-sheet -outline-offset-4 desk:col-start-2";
 const ALL_PANELS = [PanelType.Code, ...SIDE_PANELS];
 
 /**
@@ -33,7 +33,11 @@ export const Workspace: FC<WorkspaceProps> = ({ compiler }) => {
   const isCodeVisible = isDesktop || selected === PanelType.Code;
 
   return (
-    <div className="flex min-h-56 flex-1 flex-col desk:grid desk:grid-cols-[58fr_42fr] desk:grid-rows-[auto_minmax(0,1fr)]">
+    <div
+      id={WORKSPACE_ID}
+      tabIndex={-1}
+      className="flex min-h-56 flex-1 flex-col desk:grid desk:grid-cols-[58fr_42fr] desk:grid-rows-[auto_minmax(0,1fr)]"
+    >
       <PanelTabs
         panels={isDesktop ? SIDE_PANELS : ALL_PANELS}
         selected={selected}
@@ -53,24 +57,27 @@ export const Workspace: FC<WorkspaceProps> = ({ compiler }) => {
       <div
         id={getPanelId(PanelType.Console)}
         role="tabpanel"
+        tabIndex={0}
         aria-labelledby={getTabId(PanelType.Console)}
-        className={`min-h-0 min-w-0 flex-1 flex-col desk:col-start-2 ${selected === PanelType.Console ? "flex" : "hidden"}`}
+        className={`${SIDE_PANEL} flex-col-reverse ${selected === PanelType.Console ? "flex" : "hidden"}`}
       >
         <ConsolePanel />
       </div>
       <div
         id={getPanelId(PanelType.Guide)}
         role="tabpanel"
+        tabIndex={0}
         aria-labelledby={getTabId(PanelType.Guide)}
-        className={`${TEXT_PANEL} ${selected === PanelType.Guide ? "" : "hidden"}`}
+        className={`${SIDE_PANEL} ${selected === PanelType.Guide ? "" : "hidden"}`}
       >
         <GuidePanel compiler={compiler} />
       </div>
       <div
         id={getPanelId(PanelType.About)}
         role="tabpanel"
+        tabIndex={0}
         aria-labelledby={getTabId(PanelType.About)}
-        className={`${TEXT_PANEL} ${selected === PanelType.About ? "" : "hidden"}`}
+        className={`${SIDE_PANEL} ${selected === PanelType.About ? "" : "hidden"}`}
       >
         <AboutPanel />
       </div>

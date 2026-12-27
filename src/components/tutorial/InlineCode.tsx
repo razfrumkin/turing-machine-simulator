@@ -5,7 +5,10 @@ interface InlineCodeProps {
 }
 
 export const InlineCode: FC<InlineCodeProps> = ({ children }) => (
-  <code className="rounded bg-ground px-1 py-0.5 font-mono text-[0.9em] whitespace-pre">
+  <code
+    translate="no"
+    className="rounded bg-ground px-1 py-0.5 font-mono text-[0.9em] whitespace-pre"
+  >
     {children}
   </code>
 );

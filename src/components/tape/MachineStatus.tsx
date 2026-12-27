@@ -53,7 +53,10 @@ export const MachineStatus: FC<MachineStatusProps> = () => {
         <span className="text-[0.8125rem] text-print-soft max-[25rem]:sr-only">
           State
         </span>
-        <span className="flex-1 truncate pt-0.5 font-type text-xl leading-none font-bold">
+        <span
+          translate="no"
+          className="flex-1 truncate pt-0.5 font-type text-xl leading-none font-bold"
+        >
           {configuration?.state ?? "–"}
         </span>
         <span

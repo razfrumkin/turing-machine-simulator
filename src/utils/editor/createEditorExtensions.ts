@@ -47,6 +47,7 @@ export const createEditorExtensions = ({
   HOVER_NOTES,
   EDITOR_THEME,
   EditorView.contentAttributes.of({
+    tabindex: "0",
     "aria-label": "Code",
     "aria-description": "Press Escape, then Tab, to leave the editor.",
   }),

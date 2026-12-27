@@ -6,6 +6,8 @@ import { formatSymbol } from "@/utils/formatSymbol";
 
 export const describeEvent = (event: ConsoleEvent): string => {
   switch (event.type) {
+    case ConsoleEventType.ExampleLoaded:
+      return `Opened the example “${event.name}”`;
     case ConsoleEventType.Compiled:
       return `Compiled ${formatCount(event.stateCount, "state")}`;
     case ConsoleEventType.CompileFailed:

@@ -70,6 +70,11 @@ export default defineConfig(
         "error",
         { allowInterfaces: "always" },
       ],
+      // A tab panel that scrolls must take focus, so the arrow keys scroll it.
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { tags: [], roles: ["tabpanel"] },
+      ],
       "no-restricted-syntax": ["error", ...RESTRICTED_SYNTAX],
     },
   },

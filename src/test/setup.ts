@@ -17,3 +17,21 @@ window.matchMedia = (media) =>
 // jsdom has no layout, so it lacks what CodeMirror uses to measure text.
 Range.prototype.getClientRects = () => document.body.getClientRects();
 Range.prototype.getBoundingClientRect = () => new DOMRect();
+
+class FakeDialog {
+  open = false;
+
+  showModal(): void {
+    this.open = true;
+  }
+
+  close(): void {
+    this.open = false;
+  }
+}
+
+// jsdom can't open dialogs. Real browsers also keep focus inside.
+const { showModal, close } = Object.getOwnPropertyDescriptors(
+  FakeDialog.prototype,
+);
+Object.defineProperties(HTMLDialogElement.prototype, { showModal, close });

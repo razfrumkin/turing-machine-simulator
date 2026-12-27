@@ -1,4 +1,5 @@
 export const ConsoleEventType = {
+  ExampleLoaded: "exampleLoaded",
   Compiled: "compiled",
   CompileFailed: "compileFailed",
   InputLoaded: "inputLoaded",

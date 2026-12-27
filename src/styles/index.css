@@ -17,6 +17,7 @@
   --color-roller: #0f1011;
   --color-key: #37383b;
   --color-key-hover: #494a4e;
+  --color-key-border: #777a81;
   --color-key-off: #292a2d;
   --color-key-off-ink: #85878d;
   --color-accent: #b3a4ff;
@@ -72,6 +73,14 @@
     }
   }
 
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   body {
     background: var(--color-ground);
     color: var(--color-ink);
@@ -80,6 +89,11 @@
   :focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 2px;
+  }
+
+  button:not([aria-disabled="true"]),
+  select {
+    cursor: pointer;
   }
 
   button,
