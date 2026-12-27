@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 
 private
+
+# Rust and generated WebAssembly
+compiler/target
+compiler/pkg
+
+# Browser check output
+.playwright-mcp

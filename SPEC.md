@@ -108,7 +108,7 @@ src/
   machine/      pure step(machine, config) -> config, in TypeScript
   components/   grouped by area: editor, tape, console, tutorial, shared
   stores/       Zustand stores: shared state
-  hooks/  contexts/  providers/  constants/  utils/  types/  interfaces/
+  hooks/  contexts/  providers/  constants/  utils/  types/  interfaces/  enums/
 ```
 
 - The compiler is Rust. It takes source text and returns a machine or a list of diagnostics. The step engine is TypeScript.

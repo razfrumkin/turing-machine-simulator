@@ -16,8 +16,8 @@ Anything a tool can enforce belongs in its config, not only here. If a rule keep
 
 ## Structure
 
-- `src` is organized by kind: `components`, `stores`, `hooks`, `contexts`, `providers`, `constants`, `utils`, `types`, `interfaces`, plus `machine` for the step engine. Add `classes` only if a class is really needed. `components` is grouped by area: `editor`, `tape`, `console`, `tutorial`, `shared`.
-- One util, hook, store, context, provider, constant, shared type or shared interface per file. A component's props interface stays in the component's file.
+- `src` is organized by kind: `components`, `stores`, `hooks`, `contexts`, `providers`, `constants`, `utils`, `types`, `interfaces`, `enums`, plus `machine` for the step engine. Add `classes` only if a class is really needed. `components` is grouped by area: `editor`, `tape`, `console`, `tutorial`, `shared`.
+- One util, hook, store, context, provider, constant, enum, shared type or shared interface per file. A component's props interface stays in the component's file.
 - Every folder has an `index.ts` that re-exports its files. Only `index.ts` uses relative paths (`export * from "./doStuff"`).
 - Everywhere else, import through the `@/` alias for `src`, never `./` or `../`. From another folder, import the folder: `@/utils`. From the same folder, import the file: `@/utils/doStuff`, because going through its own `index.ts` creates a cycle.
 - `machine` never imports from the React folders.
@@ -32,9 +32,36 @@ Anything a tool can enforce belongs in its config, not only here. If a rule keep
 ## TypeScript
 
 - Only arrow functions. No `function` declarations or expressions.
+- Always use curly braces with `if`, `else`, `for`, `while` and `do`, with the body on its own lines.
+- Leave a blank line before `return`, `continue` and `break`, unless it's the first line in its block:
+
+```ts
+if (isDone) {
+  return;
+}
+
+doStuff();
+
+return result;
+```
+
 - `interface` for object shapes, in `src/interfaces` when shared. `type` for unions and everything else, in `src/types` when shared.
 - Model states as discriminated unions, so invalid combinations can't be written. Not a set of booleans.
-- No enums; use string literal unions.
+- Every fixed set of values defined in TypeScript gets an enum in `src/enums`, named `SomethingType` with `PascalCase` values. Write it as a constant object plus a type, never with the `enum` keyword, which `erasableSyntaxOnly` rejects:
+
+```ts
+export const RunStatusType = {
+  Idle: "idle",
+  Running: "running",
+  Paused: "paused",
+  Halted: "halted",
+} as const;
+
+export type RunStatusType = (typeof RunStatusType)[keyof typeof RunStatusType];
+```
+
+- Values generated from Rust stay as generated. Don't write a second copy by hand.
+- The field that tells the members of a union apart is always called `type`, in Rust output too.
 - Handle every case in a `switch`, and let the compiler catch missing ones.
 - Data is `readonly`. Return new values instead of mutating inputs.
 - Use `Map` for keys that come from the user. Plain objects break on names like `constructor`.
@@ -50,10 +77,10 @@ interface Run {
 
 // Good
 type Run =
-  | { readonly status: "idle" }
-  | { readonly status: "running" }
-  | { readonly status: "paused" }
-  | { readonly status: "halted" };
+  | { readonly type: typeof RunStatusType.Idle }
+  | { readonly type: typeof RunStatusType.Running }
+  | { readonly type: typeof RunStatusType.Paused }
+  | { readonly type: typeof RunStatusType.Halted };
 ```
 
 ## Errors
@@ -78,6 +105,22 @@ export const SomeComponent: FC<SomeComponentProps> = ({ field1, field2 }) => {
 };
 ```
 
+- Hooks follow the same pattern. `UseSomething` names what the hook returns: an `interface`, or a `type` when it's a union. A hook that takes input gets a `UseSomethingProps` interface and one destructured object; leave it out when there is no input:
+
+```ts
+interface UseSomethingProps {
+  readonly field1: string;
+}
+
+interface UseSomething {
+  readonly field2: number;
+}
+
+export const useSomething = ({ field1 }: UseSomethingProps): UseSomething => {
+  // ...
+};
+```
+
 - Components render; logic lives in pure functions or hooks, tested separately.
 - Derive values during render. Don't copy props or other state into state.
 - Use an effect only to sync with something outside React, and always clean it up.
@@ -96,6 +139,7 @@ export const SomeComponent: FC<SomeComponentProps> = ({ field1, field2 }) => {
 
 - Expected failures are returned as data. No `unwrap`, `expect` or `panic!` outside tests.
 - No `unsafe`.
+- The blank line rule from TypeScript applies here too, including before a final value returned without `return`. `cargo fmt` can't enforce it.
 - Keep the Wasm boundary thin: one small module converts types, the rest is plain Rust that `cargo test` can run.
 
 ## Comments
