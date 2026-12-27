@@ -1,7 +1,7 @@
 import { MotionConfig } from "motion/react";
 import type { FC } from "react";
-import { CodePanel } from "@/components/editor";
 import { MachineStatus, RunControls, Tape, TapeInput } from "@/components/tape";
+import { Workspace } from "@/components/workspace";
 import { CompilerStatusType } from "@/enums";
 import { useCompilerStatus, useLoadProgram, useRunTimer } from "@/hooks";
 
@@ -41,7 +41,7 @@ export const App: FC<AppProps> = () => {
               The compiler couldn’t load. Refresh to try again.
             </p>
           )}
-          <CodePanel compiler={compiler} />
+          <Workspace compiler={compiler} />
         </main>
       </div>
     </MotionConfig>

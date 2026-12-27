@@ -4,6 +4,7 @@ import { FONT_SIZE } from "@/constants";
 import { useCodeEditor, useDiagnostics } from "@/hooks";
 import type { Compiler } from "@/interfaces";
 import { useProgramStore } from "@/stores";
+import { formatCount } from "@/utils";
 import { showProblem } from "@/utils/editor";
 
 interface CodePanelProps {
@@ -36,9 +37,7 @@ export const CodePanel: FC<CodePanelProps> = ({ compiler }) => {
     }
 
     if (diagnostics.length > 0) {
-      return diagnostics.length === 1
-        ? "1 error"
-        : `${String(diagnostics.length)} errors`;
+      return formatCount(diagnostics.length, "error");
     }
 
     return "Changed since last compile";
@@ -59,7 +58,7 @@ export const CodePanel: FC<CodePanelProps> = ({ compiler }) => {
   return (
     <section
       aria-label="Code"
-      className="flex min-h-56 flex-1 flex-col bg-sheet"
+      className="flex min-h-0 flex-1 flex-col bg-sheet"
     >
       <CodeToolbar
         message={describe()}

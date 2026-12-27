@@ -8,3 +8,5 @@ export * from "./PositionedSymbol";
 export * from "./Session";
 export * from "./CodeNote";
 export * from "./ProgramStore";
+export * from "./ConsoleEntry";
+export * from "./ConsoleStore";

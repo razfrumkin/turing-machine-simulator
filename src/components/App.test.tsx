@@ -2,8 +2,8 @@ import { EditorView } from "@codemirror/view";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "@/components";
-import { CHECK_DELAY } from "@/constants";
-import { useMachineStore, useProgramStore } from "@/stores";
+import { CHECK_DELAY, CONSOLE_LIMIT } from "@/constants";
+import { useConsoleStore, useMachineStore, useProgramStore } from "@/stores";
 import { loadTestCompiler } from "@/test";
 import { loadCompiler } from "@/utils/loadCompiler";
 
@@ -67,6 +67,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(loadCompiler).mockResolvedValue(compiler);
   useMachineStore.setState(useMachineStore.getInitialState(), true);
+  useConsoleStore.setState(useConsoleStore.getInitialState(), true);
   useProgramStore.setState(useProgramStore.getInitialState(), true);
 });
 
@@ -278,4 +279,94 @@ test("highlights the case that runs next", async () => {
   expect(document.querySelector(".cm-activeCase")).toHaveTextContent(
     "'0' / '0', R -> self",
   );
+});
+
+const openConsole = (): void => {
+  fireEvent.click(screen.getByRole("tab", { name: "Console" }));
+};
+/** What the console says, without the times. */
+const logged = (): readonly (string | null | undefined)[] =>
+  within(screen.getByRole("region", { name: "Console" }))
+    .queryAllByRole("listitem")
+    .map((line) => line.lastElementChild?.textContent);
+
+test("logs every step and says when the machine halts", async () => {
+  await renderApp();
+  openConsole();
+  press("Run");
+  wait(STEP_DELAY * 20);
+
+  const lines = logged();
+  expect(lines).toHaveLength(10);
+  expect(lines.slice(0, 2)).toEqual([
+    "Compiled 3 states",
+    "right: read '1', wrote '1', moved right → right",
+  ]);
+  expect(lines.slice(-2)).toEqual([
+    "carry: read '0', wrote '1', moved left → done",
+    "Halted in done after 8 steps",
+  ]);
+});
+
+test("logs stepping back, resetting and new input", async () => {
+  await renderApp();
+  openConsole();
+  press("Step");
+  press("Step back");
+  press("Step");
+  press("Reset");
+  typeInput("111");
+  press("Put on tape");
+
+  expect(logged().slice(2)).toEqual([
+    "Stepped back to step 0",
+    "right: read '1', wrote '1', moved right → right",
+    "Reset to the start",
+    "Put 111 on the tape",
+  ]);
+});
+
+test("logs every compile error with its place", async () => {
+  await renderApp();
+  replaceCode(TYPO);
+  press("Compile");
+  openConsole();
+
+  expect(logged().at(-1)).toBe(
+    "Not compiled, 1 error\nLine 1, column 35: There is no state called b",
+  );
+});
+
+test("clears the console", async () => {
+  await renderApp();
+  openConsole();
+  press("Clear");
+
+  expect(logged()).toEqual([]);
+  expect(button("Clear")).toHaveAttribute("aria-disabled", "true");
+});
+
+test("keeps only the newest lines of a machine that never halts", async () => {
+  await renderApp();
+  replaceCode(
+    "initial state a { ' ' / ' ', R -> self '1' / '1', R -> self '0' / '0', R -> self }",
+  );
+  press("Compile");
+  press("Run");
+  wait(STEP_DELAY * (CONSOLE_LIMIT + 20));
+
+  expect(useConsoleStore.getState().entries).toHaveLength(CONSOLE_LIMIT);
+  expect(status()).toBe("Running");
+});
+
+test("moves between tabs with the arrow keys", async () => {
+  await renderApp();
+  const code = screen.getByRole("tab", { name: "Code" });
+  code.focus();
+  fireEvent.keyDown(code, { key: "ArrowRight" });
+
+  const consoleTab = screen.getByRole("tab", { name: "Console" });
+  expect(consoleTab).toHaveFocus();
+  expect(consoleTab).toHaveAttribute("aria-selected", "true");
+  expect(code).toHaveAttribute("tabindex", "-1");
 });
