@@ -1,7 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { EditorView } from "@codemirror/view";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "@/components";
-import { useMachineStore } from "@/stores";
+import { CHECK_DELAY } from "@/constants";
+import { useMachineStore, useProgramStore } from "@/stores";
 import { loadTestCompiler } from "@/test";
 import { loadCompiler } from "@/utils/loadCompiler";
 
@@ -24,7 +26,32 @@ const wait = (milliseconds: number): void => {
 };
 const tape = (): string | null =>
   screen.getByRole("img").getAttribute("aria-label");
-const status = (): string | null => screen.getByRole("status").textContent;
+const statusOf = (region: string): string | null =>
+  within(screen.getByRole("region", { name: region })).getByRole("status")
+    .textContent;
+const status = (): string | null => statusOf("Machine");
+const codeStatus = (): string | null => statusOf("Code");
+const editor = (): EditorView => {
+  const view = EditorView.findFromDOM(
+    screen.getByRole("textbox", { name: "Code" }),
+  );
+
+  if (view === null) {
+    throw new Error("Expected the code editor to be on the page");
+  }
+
+  return view;
+};
+const replaceCode = (source: string): void => {
+  act(() => {
+    const { state } = editor();
+    editor().dispatch({
+      changes: { from: 0, to: state.doc.length, insert: source },
+    });
+  });
+};
+const tooltip = (): string | undefined =>
+  document.querySelector(".cm-note")?.textContent;
 const typeInput = (text: string): void => {
   fireEvent.change(screen.getByLabelText("Input"), { target: { value: text } });
 };
@@ -40,6 +67,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.mocked(loadCompiler).mockResolvedValue(compiler);
   useMachineStore.setState(useMachineStore.getInitialState(), true);
+  useProgramStore.setState(useProgramStore.getInitialState(), true);
 });
 
 afterEach(() => {
@@ -164,4 +192,90 @@ test("tells the user when the compiler fails to load", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent("couldn’t load");
   expect(logError).toHaveBeenCalledOnce();
   expect(button("Run")).toHaveAttribute("aria-disabled", "true");
+});
+
+const TYPO = "initial state a { '1' / '0', R -> b }";
+
+test("colors the code with the compiler's own lexer", async () => {
+  await renderApp();
+  replaceCode("define x '1' # note #");
+
+  const colored = Array.from(
+    document.querySelectorAll(".cm-line span"),
+    ({ className, textContent }) => [className, textContent],
+  );
+
+  expect(colored).toEqual([
+    ["cm-keyword", "define"],
+    ["cm-constant", "x"],
+    ["cm-character", "'1'"],
+    ["cm-comment", "# note #"],
+  ]);
+});
+
+test("underlines an error shortly after typing stops", async () => {
+  await renderApp();
+  replaceCode(TYPO);
+  expect(document.querySelector(".cm-lintRange-error")).toBeNull();
+
+  wait(CHECK_DELAY);
+
+  expect(document.querySelector(".cm-lintRange-error")).toHaveTextContent("b");
+  expect(codeStatus()).toBe("1 error");
+});
+
+test("explains the error at the cursor until Escape is pressed", async () => {
+  await renderApp();
+  replaceCode(TYPO);
+  wait(CHECK_DELAY);
+  act(() => {
+    editor().dispatch({ selection: { anchor: TYPO.indexOf("b }") } });
+  });
+  expect(tooltip()).toBe("There is no state called b");
+
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(tooltip()).toBeUndefined();
+});
+
+test("keeps the old machine running while the code is edited", async () => {
+  await renderApp();
+  press("Run");
+  replaceCode(TYPO);
+  expect(codeStatus()).toBe("Changed since last compile");
+  expect(document.querySelector(".cm-activeCase")).toBeNull();
+
+  wait(STEP_DELAY * 20);
+
+  expect(status()).toBe("Halted in state done after 8 steps. Tape: 1100.");
+});
+
+test("shows the first error instead of compiling broken code", async () => {
+  await renderApp();
+  replaceCode(TYPO);
+  press("Compile");
+
+  expect(tooltip()).toBe("There is no state called b");
+  expect(status()).toBe("Ready. Step 0, state right, the head reads '1'.");
+});
+
+test("puts the new machine on the tape when the code compiles", async () => {
+  await renderApp();
+  replaceCode("initial state other {}");
+  press("Compile");
+
+  expect(codeStatus()).toBe("Compiled");
+  expect(status()).toBe("Halted in state other after 0 steps. Tape: 1011.");
+});
+
+test("highlights the case that runs next", async () => {
+  await renderApp();
+  expect(document.querySelector(".cm-activeCase")).toHaveTextContent(
+    "'1' / '1', R -> self",
+  );
+
+  press("Step");
+
+  expect(document.querySelector(".cm-activeCase")).toHaveTextContent(
+    "'0' / '0', R -> self",
+  );
 });

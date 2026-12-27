@@ -1,4 +1,4 @@
-import initialize, { compile } from "@compiler";
+import initialize, { compile, tokenize } from "@compiler";
 import wasmUrl from "@compiler/compiler_bg.wasm?url&inline";
 import type { Compiler } from "@/interfaces";
 
@@ -6,5 +6,5 @@ import type { Compiler } from "@/interfaces";
 export const loadTestCompiler = async (): Promise<Compiler> => {
   await initialize({ module_or_path: wasmUrl });
 
-  return { compile };
+  return { compile, tokenize };
 };

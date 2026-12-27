@@ -2,6 +2,7 @@ mod errors;
 mod language;
 mod positions;
 mod recovery;
+mod syntax;
 
 use crate::{CompileResult, Diagnostic, Machine, Problem, compile};
 

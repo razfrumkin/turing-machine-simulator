@@ -12,6 +12,7 @@ pub fn lex(source: &str, diagnostics: &mut Vec<Diagnostic>) -> Tokens {
             column: 1,
         },
         tokens: Vec::new(),
+        comments: Vec::new(),
         diagnostics,
     };
 
@@ -30,6 +31,7 @@ struct Lexer<'a> {
     index: usize,
     position: Position,
     tokens: Vec<Token>,
+    comments: Vec<Span>,
     diagnostics: &'a mut Vec<Diagnostic>,
 }
 
@@ -42,7 +44,10 @@ impl Lexer<'_> {
 
             match character {
                 _ if is_space(character) => self.advance(),
-                '#' => is_cut_short = !self.skip_comment(),
+                '#' => {
+                    is_cut_short = !self.skip_comment();
+                    self.comments.push(self.span_from(start));
+                }
                 '\'' => self.lex_character(),
                 '-' => self.lex_arrow(),
                 '{' => self.lex_punctuation(TokenKind::OpenBrace),
@@ -73,6 +78,7 @@ impl Lexer<'_> {
         Tokens {
             list: self.tokens,
             end,
+            comments: self.comments,
         }
     }
 

@@ -32,6 +32,10 @@
   --color-ink: light-dark(#17181a, #ececee);
   --color-error-on-machine: #ff8a78;
 
+  --color-sheet: light-dark(#ffffff, #151618);
+  --color-soft: light-dark(#5c5f66, #9a9da5);
+  --color-rule: light-dark(#e2e3e6, #2a2c30);
+
   --radius-control: 0.75rem;
   --radius-key: 1rem;
 
@@ -39,6 +43,19 @@
   --spacing-cell: 3.25rem;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The editor's styles use these, where Tailwind can't see them. */
+@theme static {
+  --color-error: light-dark(#c42a17, #ff8a78);
+  --color-code-keyword: light-dark(#5a3fcf, #b9acff);
+  --color-code-character: light-dark(#9a3b10, #ffb489);
+  --color-code-constant: light-dark(#0b6a86, #7accea);
+  --color-code-active: light-dark(#eae6f9, #2a2839);
+  --color-code-selection: light-dark(#d5ccfa, #44396f);
+  --color-tooltip: light-dark(#1f2023, #2a2c30);
+  --color-tooltip-ink: #ffffff;
+  --color-tooltip-border: light-dark(#1f2023, #4a4d54);
 }
 
 @layer base {

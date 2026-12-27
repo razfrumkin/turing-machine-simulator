@@ -31,4 +31,6 @@ pub enum TokenKind {
 pub struct Tokens {
     pub list: Vec<Token>,
     pub end: Token,
+    /// Only for coloring. The parser never sees them.
+    pub comments: Vec<Span>,
 }

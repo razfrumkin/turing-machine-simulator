@@ -7,6 +7,7 @@ mod lexer;
 mod machine;
 mod parser;
 mod span;
+mod syntax;
 #[cfg(test)]
 mod tests;
 mod token;
@@ -18,6 +19,7 @@ use tsify::Tsify;
 pub use diagnostic::{Diagnostic, Expected, Problem};
 pub use machine::{Case, Direction, Machine, State};
 pub use span::Span;
+pub use syntax::{Syntax, SyntaxKind, SyntaxToken, tokenize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Tsify)]
 #[serde(tag = "type", rename_all = "camelCase")]
