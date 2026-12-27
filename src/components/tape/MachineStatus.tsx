@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import { StateName } from "@/components/tape/StateName";
 import { RunStatusType } from "@/enums";
 import { useMachineStore } from "@/stores";
 import { formatCount, formatSymbol } from "@/utils";
@@ -61,13 +62,9 @@ export const MachineStatus: FC<MachineStatusProps> = () => {
               <span className="@max-[25rem]:sr-only"> in state</span>
             )}
           </span>
-          <span
-            translate="no"
-            title={configuration?.state}
-            className="min-w-0 truncate pt-0.5 font-type text-xl leading-tight font-bold"
-          >
-            {configuration?.state}
-          </span>
+          {configuration !== undefined && (
+            <StateName name={configuration.state} />
+          )}
         </div>
         <p className="text-sm text-machine-soft tabular-nums">
           {formatCount(stepCount, "step")}

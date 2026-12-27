@@ -1,5 +1,7 @@
 import { type FC, type KeyboardEvent, type PointerEvent, useRef } from "react";
+import { Tooltip } from "@/components/shared";
 import { PANEL_SPLIT } from "@/constants";
+import { useTooltip } from "@/hooks";
 import { useSettingsStore } from "@/stores";
 
 interface PanelResizerProps {}
@@ -18,6 +20,7 @@ const KEY_CHANGES: ReadonlyMap<string, number> = new Map([
  */
 export const PanelResizer: FC<PanelResizerProps> = () => {
   const split = useSettingsStore((state) => state.split);
+  const { anchor, anchorProps } = useTooltip();
   const setSplit = useSettingsStore((state) => state.setSplit);
   /** From the split to where the handle was grabbed, so it doesn't jump. */
   const grabOffset = useRef<number | null>(null);
@@ -63,32 +66,42 @@ export const PanelResizer: FC<PanelResizerProps> = () => {
   };
 
   return (
-    <input
-      type="range"
-      aria-label="Width of the code"
-      aria-valuetext={`${String(Math.round(split))}%`}
-      title="Drag to resize"
-      className="absolute inset-y-0 left-[calc(var(--split)-0.25rem)] m-0 hidden h-full w-4 cursor-col-resize touch-none appearance-none bg-transparent outline-none hover:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] focus-visible:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] active:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] desk:block pointer-coarse:w-11 [&::-moz-range-thumb]:opacity-0 [&::-webkit-slider-thumb]:appearance-none"
-      min={PANEL_SPLIT.smallest}
-      max={PANEL_SPLIT.largest}
-      step="any"
-      value={split}
-      // Stops the slider's own dragging, and selecting text on the way.
-      onMouseDown={(event) => {
-        event.preventDefault();
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
-      onPointerCancel={handlePointerEnd}
-      onLostPointerCapture={handlePointerEnd}
-      onKeyDown={handleKeyDown}
-      // Home, End, and what assistive technology sets.
-      onChange={(event) => {
-        if (grabOffset.current === null) {
-          resize(event.target.valueAsNumber);
-        }
-      }}
-    />
+    <>
+      <input
+        type="range"
+        aria-label="Width of the code"
+        aria-valuetext={`${String(Math.round(split))}%`}
+        className="absolute inset-y-0 left-[calc(var(--split)-0.25rem)] m-0 hidden h-full w-4 cursor-col-resize touch-none appearance-none bg-transparent outline-none hover:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] focus-visible:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] active:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] desk:block pointer-coarse:w-11 [&::-moz-range-thumb]:opacity-0 [&::-webkit-slider-thumb]:appearance-none"
+        min={PANEL_SPLIT.smallest}
+        max={PANEL_SPLIT.largest}
+        step="any"
+        value={split}
+        // Stops the slider's own dragging, and selecting text on the way.
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
+        {...anchorProps}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onLostPointerCapture={handlePointerEnd}
+        onKeyDown={handleKeyDown}
+        // Home, End, and what assistive technology sets.
+        onChange={(event) => {
+          if (grabOffset.current === null) {
+            resize(event.target.valueAsNumber);
+          }
+        }}
+      />
+      {anchor !== null && (
+        <Tooltip
+          anchor={anchor}
+          text="Drag to resize"
+          onPointerEnter={anchorProps.onPointerEnter}
+          onPointerLeave={anchorProps.onPointerLeave}
+        />
+      )}
+    </>
   );
 };

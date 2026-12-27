@@ -1,6 +1,7 @@
 import type { SyntaxKind } from "@compiler";
 import { Check, Copy } from "lucide-react";
 import type { FC, ReactNode } from "react";
+import { IconButton } from "@/components/shared";
 import { CopyStatusType } from "@/enums";
 import { useCopy } from "@/hooks";
 import type { Compiler } from "@/interfaces";
@@ -50,10 +51,8 @@ export const CodeSample: FC<CodeSampleProps> = ({ name, source, compiler }) => {
       <figcaption className="flex items-center gap-2 pl-3.5 text-sm text-soft">
         <span className="flex-1">{name}</span>
         <span role="status">{MESSAGES[status]}</span>
-        <button
-          type="button"
-          aria-label={`Copy ${name}`}
-          title="Copy"
+        <IconButton
+          label={`Copy ${name}`}
           className="grid size-11 place-items-center rounded-control text-ink hover:bg-rule"
           onClick={() => {
             copy(source);
@@ -64,7 +63,7 @@ export const CodeSample: FC<CodeSampleProps> = ({ name, source, compiler }) => {
           ) : (
             <Copy aria-hidden="true" size={18} />
           )}
-        </button>
+        </IconButton>
       </figcaption>
       <pre
         translate="no"

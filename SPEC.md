@@ -72,7 +72,8 @@ A typewriter with a paper tape, drawn flat and modern: no gradients or metal eff
 - Fonts: Courier Prime for the tape, the current state and the app title, IBM Plex Mono for code, Geist for everything else, including titles in the guide and about. They come from Fontsource packages and are built into the site.
 - Only Run is filled. Other buttons get a background on hover, and Compile is filled only when the code has changed.
 - The page is blurred and darker behind an open popup, except tooltips, which explain the code under them.
-- Tooltips are dark in both themes, with a thin border in the dark theme.
+- Tooltips are dark in both themes, with a thin border in the dark theme. They open on hover and keyboard focus, and Escape closes them.
+- A state name that doesn’t fit ends in “…”. Hovering, tapping or focusing it shows the whole name, which follows the state during a run.
 - Reset, Step back and Step are icon buttons with an accessible name and a tooltip. Run has an icon and a label.
 - Desktop: machine on top, with the state and step count, the run controls and the copy button in one row under the tape, code on the left, console, guide and about in tabs on the right.
 

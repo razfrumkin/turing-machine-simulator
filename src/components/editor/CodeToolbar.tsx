@@ -1,5 +1,6 @@
 import { AArrowDown, AArrowUp } from "lucide-react";
 import type { FC } from "react";
+import { IconButton } from "@/components/shared";
 import { FONT_SIZE } from "@/constants";
 
 interface CodeToolbarProps {
@@ -30,34 +31,26 @@ export const CodeToolbar: FC<CodeToolbarProps> = ({
       <p role="status" className="min-w-0 flex-1 text-sm text-soft">
         {message}
       </p>
-      <button
-        type="button"
+      <IconButton
         className={SIZE_BUTTON}
-        aria-label="Smaller text"
-        title="Smaller text"
-        aria-disabled={isSmallest}
+        label="Smaller text"
+        isDisabled={isSmallest}
         onClick={() => {
-          if (!isSmallest) {
-            onFontSizeChange(fontSize - FONT_SIZE.step);
-          }
+          onFontSizeChange(fontSize - FONT_SIZE.step);
         }}
       >
         <AArrowDown aria-hidden="true" size={20} />
-      </button>
-      <button
-        type="button"
+      </IconButton>
+      <IconButton
         className={SIZE_BUTTON}
-        aria-label="Larger text"
-        title="Larger text"
-        aria-disabled={isLargest}
+        label="Larger text"
+        isDisabled={isLargest}
         onClick={() => {
-          if (!isLargest) {
-            onFontSizeChange(fontSize + FONT_SIZE.step);
-          }
+          onFontSizeChange(fontSize + FONT_SIZE.step);
         }}
       >
         <AArrowUp aria-hidden="true" size={20} />
-      </button>
+      </IconButton>
       <button
         type="button"
         className={`h-11 rounded-control px-4 text-sm font-medium ${isCompiled ? "text-soft hover:bg-ground hover:text-ink" : "bg-ink text-sheet"} transition-[scale] duration-120 ease-out active:scale-97 aria-disabled:cursor-default aria-disabled:opacity-50 motion-reduce:transition-none`}

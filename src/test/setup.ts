@@ -18,6 +18,27 @@ window.matchMedia = (media) =>
 Range.prototype.getClientRects = () => document.body.getClientRects();
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
+// jsdom never changes sizes, so once at the start is enough.
+window.ResizeObserver = class implements ResizeObserver {
+  readonly #callback: ResizeObserverCallback;
+
+  constructor(callback: ResizeObserverCallback) {
+    this.#callback = callback;
+  }
+
+  observe(): void {
+    this.#callback([], this);
+  }
+
+  unobserve(): void {
+    return;
+  }
+
+  disconnect(): void {
+    return;
+  }
+};
+
 class FakeDialog {
   open = false;
 

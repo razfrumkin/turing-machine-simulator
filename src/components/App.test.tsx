@@ -22,6 +22,7 @@ import {
   useMachineStore,
   useProgramStore,
   useSettingsStore,
+  useTooltipStore,
 } from "@/stores";
 import { loadTestCompiler } from "@/test";
 import { loadCompiler } from "@/utils/loadCompiler";
@@ -92,6 +93,7 @@ const resetStores = (): void => {
   useMachineStore.setState(useMachineStore.getInitialState(), true);
   useProgramStore.setState(useProgramStore.getInitialState(), true);
   useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+  useTooltipStore.setState(useTooltipStore.getInitialState(), true);
   localStorage.clear();
 };
 
@@ -103,6 +105,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 test("starts with the example program ready on the tape", async () => {
@@ -658,6 +661,52 @@ test("closes the examples with Escape and returns to the button", async () => {
   fireEvent.keyDown(button("Subtract one"), { key: "Escape" });
   expect(screen.queryByRole("button", { name: "Subtract one" })).toBeNull();
   expect(exampleButton()).toHaveFocus();
+});
+
+/** jsdom has no layout, so the test says how wide text is. */
+const setTextWidth = (width: number): void => {
+  vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(width);
+};
+const LONG_NAME = "a_state_with_a_very_long_name";
+/** The name itself, then the tooltip when it's open. */
+const countNames = (): number => screen.getAllByText(LONG_NAME).length;
+
+test("shows the whole name of a state that's cut off", async () => {
+  setTextWidth(500);
+  await renderApp();
+  replaceCode(`initial state ${LONG_NAME} {}`);
+  press("Compile");
+  expect(countNames()).toBe(1);
+
+  press(LONG_NAME);
+  expect(countNames()).toBe(2);
+
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(countNames()).toBe(1);
+});
+
+test("doesn't make a button of a state name that fits", async () => {
+  await renderApp();
+
+  expect(screen.getByText("right", { selector: "span" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "right" })).toBeNull();
+});
+
+test("shows what an icon button does when hovering it", async () => {
+  await renderApp();
+  fireEvent.pointerEnter(button("Step"), { pointerType: "mouse" });
+  expect(screen.queryByText("Step")).toBeNull();
+
+  wait(300);
+  expect(screen.getByText("Step")).toBeVisible();
+
+  fireEvent.pointerEnter(button("Copy the tape"), { pointerType: "mouse" });
+  wait(300);
+  expect(screen.queryByText("Step")).toBeNull();
+  expect(screen.getByText("Copy the tape")).toBeVisible();
+
+  fireEvent.pointerDown(button("Copy the tape"));
+  expect(screen.queryByText("Copy the tape")).toBeNull();
 });
 
 test("says one step, not one steps", async () => {
