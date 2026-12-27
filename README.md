@@ -4,7 +4,7 @@ Write a Turing machine in a small language, compile it, and watch it run on a pa
 
 **[Open the simulator](https://razfrumkin.github.io/turing-machine-simulator/)**
 
-![The simulator, with the tape on top, the code on the left and the console on the right](https://raw.githubusercontent.com/razfrumkin/turing-machine-simulator/main/screenshots/website.jpeg)
+![The simulator, with the tape on top, the code on the left and the console on the right](https://razfrumkin.github.io/turing-machine-simulator/screenshots/website.jpeg)
 
 ## Features
 
