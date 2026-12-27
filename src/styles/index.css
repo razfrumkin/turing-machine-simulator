@@ -1,1 +1,92 @@
 @import "tailwindcss";
+@import "@fontsource/courier-prime/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource-variable/geist/wght.css";
+
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-type: "Courier Prime", ui-monospace, monospace;
+
+  --breakpoint-desk: 56.25rem;
+
+  /* The machine looks the same in both themes. */
+  --color-machine: #1f2023;
+  --color-machine-ink: #ffffff;
+  --color-roller: #0f1011;
+  --color-key: #37383b;
+  --color-key-hover: #494a4e;
+  --color-key-off: #292a2d;
+  --color-key-off-ink: #85878d;
+  --color-accent: #b3a4ff;
+  --color-accent-ink: #17181a;
+
+  --color-paper: light-dark(#ffffff, #dcdddf);
+  --color-print: #17181a;
+  --color-print-soft: #55585e;
+  --color-print-new: #5a3fcf;
+  --color-print-error: #b3261a;
+
+  --color-ground: light-dark(#f0f0f2, #151618);
+  --color-ink: light-dark(#17181a, #ececee);
+  --color-error-on-machine: #ff8a78;
+
+  --radius-control: 0.75rem;
+  --radius-key: 1rem;
+
+  /* One tape cell. Everything on the tape is sized from it. */
+  --spacing-cell: 3.25rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  @media (width >= 56.25rem) {
+    :root {
+      --spacing-cell: 4.75rem;
+    }
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  button,
+  select {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* Sprocket holes along both edges, and a thin line between cells. */
+@utility tape-paper {
+  background:
+    radial-gradient(
+      circle at 50% 11%,
+      var(--color-roller) calc(var(--spacing-cell) * 0.06),
+      transparent calc(var(--spacing-cell) * 0.07)
+    ),
+    radial-gradient(
+      circle at 50% 89%,
+      var(--color-roller) calc(var(--spacing-cell) * 0.06),
+      transparent calc(var(--spacing-cell) * 0.07)
+    ),
+    linear-gradient(90deg, rgb(23 24 26 / 0.14) 1px, transparent 1px) 0 50% /
+      100% 56% no-repeat,
+    var(--color-paper);
+}
