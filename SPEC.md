@@ -63,11 +63,33 @@ The compiled machine keeps running. A small notice says the code has changed sin
 
 ## Look
 
-A physical machine: the tape and head look and move like a real device, with subtle depth and mechanical motion. The mockup step settles the details.
+A typewriter with a paper tape, drawn flat and modern: no gradients or metal effects.
+
+- The tape runs edge to edge under a fixed print head and slides when the machine moves.
+- A symbol that the last step changed is printed in the accent color.
+- The machine is graphite in both themes. The accent is violet: `#b3a4ff` for the Run button, `#5a3fcf` for ink on the tape. Errors are always red.
+- Fonts: Courier Prime for the tape, the current state and the app title, IBM Plex Mono for code, Geist for everything else, including titles in the guide and about. They come from Fontsource packages and are built into the site.
+- Tooltips are dark in both themes, with a thin border in the dark theme.
+- Reset, Step back and Step are icon buttons with an accessible name and a tooltip. Run has an icon and a label.
+- Desktop: machine on top, code on the left, console, guide and about in tabs on the right.
+
+## About page
+
+A short explanation of what a Turing machine is, its history and why it matters, for people new to the idea.
+
+## Accessibility
+
+Meets WCAG 2.2 level AA:
+
+- Real HTML elements first, ARIA only where HTML has no equivalent. Icon buttons have an `aria-label`.
+- Everything works by keyboard, with a visible focus ring and no focus traps. Tab indents in the editor, so Escape then Tab leaves it.
+- Screen readers hear the tape contents, the symbol under the head, and when the machine halts or has errors. They don't hear every step of a fast run.
+- Text contrast is at least 4.5:1, and 3:1 for icons and control borders. Nothing is shown by color alone.
+- Reduced motion is respected, and the page works at 200% zoom.
 
 ## Phone layout (decided)
 
-Phones are fully supported, not just a shrunken desktop. The tape and run controls stay visible; editor, console and tutorial share the remaining space, one at a time. Resizable panels are desktop only. The exact design is settled in the mockup step.
+Phones are fully supported, not just a shrunken desktop. The tape and run controls stay visible; editor, console, tutorial and about share the remaining space, one at a time, with the run controls at the bottom. Resizable panels are desktop only.
 
 ## Old bugs to fix
 
@@ -96,7 +118,7 @@ In v1:
 - D. Highlight the active case in the editor while running
 - E. Load the bundled examples from a menu (today they exist only in the repo)
 - F. Save one program in the browser: code, tape input and settings (today a refresh loses everything). Loading an example over unsaved changes asks first.
-- G. Errors underlined in the editor shortly after typing stops. Compile still loads the machine onto the tape and logs the result.
+- G. Errors underlined in the editor shortly after typing stops. A tooltip shows the message on hover, tap or keyboard focus, and Escape closes it. Compile still loads the machine onto the tape and logs the result.
 
 Later, not in v1: state diagram view, sharing a machine by link.
 
