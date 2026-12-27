@@ -1,3 +1,4 @@
+export * from "./CopyTapeButton";
 export * from "./MachineStatus";
 export * from "./PaperCell";
 export * from "./PrintHead";

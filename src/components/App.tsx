@@ -25,7 +25,7 @@ export const App: FC<AppProps> = () => {
             className="shrink-0 bg-machine text-machine-ink"
           >
             <Tape />
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-2.5 desk:grid-cols-[minmax(12.5rem,1fr)_auto_minmax(16.25rem,1.1fr)] desk:px-6 desk:pt-3.5 desk:pb-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-2.5 desk:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] desk:px-6 desk:pt-3.5 desk:pb-0">
               <MachineStatus />
               <TapeInput />
             </div>

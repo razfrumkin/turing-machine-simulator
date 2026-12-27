@@ -1,4 +1,5 @@
 import { type FC, type SubmitEvent, useId } from "react";
+import { CopyTapeButton } from "@/components/tape/CopyTapeButton";
 import { useMachineStore } from "@/stores";
 import { findCombinedCharacter } from "@/utils";
 
@@ -46,10 +47,11 @@ export const TapeInput: FC<TapeInputProps> = () => {
       <button
         type="submit"
         aria-disabled={combined !== null}
-        className={`h-11 rounded-control px-3.5 text-[0.9375rem] font-medium outline-machine-ink ${combined === null ? "bg-key hover:bg-key-hover" : "bg-key-off text-key-off-ink"}`}
+        className={`h-11 shrink-0 rounded-control px-3.5 text-[0.9375rem] font-medium outline-machine-ink ${combined === null ? "bg-key hover:bg-key-hover" : "bg-key-off text-key-off-ink"}`}
       >
         Put on tape
       </button>
+      <CopyTapeButton />
       {combined !== null && (
         <p
           id={errorId}

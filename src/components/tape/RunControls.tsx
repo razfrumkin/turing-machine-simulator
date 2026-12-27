@@ -26,7 +26,7 @@ export const RunControls: FC<RunControlsProps> = () => {
     <div
       role="group"
       aria-label="Run controls"
-      className="grid grid-cols-[1fr_1fr_1.45fr_1fr_1fr] gap-2 desk:flex desk:justify-center desk:gap-2.5"
+      className="flex gap-2 desk:justify-center desk:gap-2.5"
     >
       <KeyButton
         label="Reset"

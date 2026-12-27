@@ -46,8 +46,8 @@ const wait = (milliseconds: number): void => {
 const tape = (): string | null =>
   screen.getByRole("img").getAttribute("aria-label");
 const statusOf = (region: string): string | null =>
-  within(screen.getByRole("region", { name: region })).getByRole("status")
-    .textContent;
+  within(screen.getByRole("region", { name: region })).getAllByRole("status")[0]
+    ?.textContent ?? null;
 const status = (): string | null => statusOf("Machine");
 const codeStatus = (): string | null => statusOf("Code");
 const editor = (): EditorView => {
@@ -423,10 +423,11 @@ test("copies a guide example that runs as it is", async () => {
   expect(status()).toBe("Halted in state done after 4 steps. Tape: 1111.");
 });
 
+const exampleButton = (): HTMLElement =>
+  screen.getByRole("button", { name: /^Example program/ });
 const chooseExample = (name: string): void => {
-  fireEvent.change(screen.getByLabelText("Example program"), {
-    target: { value: name },
-  });
+  fireEvent.click(exampleButton());
+  press(name);
 };
 
 test("opens an example with its own tape", async () => {
@@ -490,7 +491,7 @@ test("brings back the program, the input and the settings", async () => {
 });
 
 test.each([
-  '{"state":{"source":5,"speed":3,"fontSize":-1,"theme":"blue"},"version":0}',
+  '{"state":{"source":5,"speed":3,"fontSize":-1,"theme":"blue","split":99},"version":0}',
   '{"state":null,"version":0}',
 ])("ignores damaged saved data: %s", async (damaged) => {
   Object.values(STORAGE_KEYS).forEach((key) => {
@@ -504,6 +505,7 @@ test.each([
   expect(useSettingsStore.getState()).toMatchObject({
     fontSize: 16,
     theme: "system",
+    split: 58,
   });
 });
 
@@ -531,4 +533,64 @@ test("switches the theme, then goes back to following the system", async () => {
 
   press("Use the light theme");
   expect(document.documentElement).toHaveAttribute("data-theme", "system");
+});
+
+test("copies what's on the tape now", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  await renderApp();
+  press("Run");
+  wait(STEP_DELAY * 20);
+  await act(async () => {
+    press("Copy the tape");
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  vi.unstubAllGlobals();
+
+  expect(writeText).toHaveBeenCalledExactlyOnceWith("1100");
+  expect(screen.getByText("Copied the tape")).toBeInTheDocument();
+});
+
+test("explains when the browser blocks copying", async () => {
+  const warn = vi.spyOn(console, "warn").mockReturnValue();
+  const writeText = vi.fn().mockRejectedValue(new Error("blocked"));
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  await renderApp();
+  await act(async () => {
+    press("Copy the tape");
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  vi.unstubAllGlobals();
+  warn.mockRestore();
+
+  expect(screen.getByText(/Couldn’t copy the tape/)).toBeVisible();
+});
+
+test("resizes the panels with the arrow keys, within limits", async () => {
+  await renderApp();
+  const divider = screen.getByLabelText("Width of the code");
+  fireEvent.keyDown(divider, { key: "ArrowLeft" });
+  expect(divider).toHaveValue("56");
+
+  for (let presses = 0; presses < 20; presses += 1) {
+    fireEvent.keyDown(divider, { key: "ArrowRight" });
+  }
+
+  expect(divider).toHaveValue("70");
+  expect(divider).toHaveAttribute("aria-valuetext", "70%");
+});
+
+test("closes the examples with Escape and returns to the button", async () => {
+  await renderApp();
+  fireEvent.click(exampleButton());
+  fireEvent.keyDown(exampleButton(), { key: "ArrowDown" });
+  expect(button("Add one")).toHaveFocus();
+  expect(button("Add one")).toHaveAttribute("aria-current", "true");
+
+  fireEvent.keyDown(button("Add one"), { key: "ArrowDown" });
+  expect(button("Copy a string")).toHaveFocus();
+
+  fireEvent.keyDown(button("Copy a string"), { key: "Escape" });
+  expect(screen.queryByRole("button", { name: "Copy a string" })).toBeNull();
+  expect(exampleButton()).toHaveFocus();
 });

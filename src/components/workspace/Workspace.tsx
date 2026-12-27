@@ -3,8 +3,10 @@ import { useMediaQuery } from "usehooks-ts";
 import { ConsolePanel } from "@/components/console";
 import { CodePanel } from "@/components/editor";
 import { AboutPanel, GuidePanel } from "@/components/tutorial";
+import { PanelResizer } from "@/components/workspace/PanelResizer";
 import { PanelTabs } from "@/components/workspace/PanelTabs";
-import { DESKTOP_QUERY, WORKSPACE_ID } from "@/constants";
+import { SplitLayout } from "@/components/workspace/SplitLayout";
+import { DESKTOP_QUERY } from "@/constants";
 import { PanelType } from "@/enums";
 import type { Compiler } from "@/interfaces";
 
@@ -33,11 +35,7 @@ export const Workspace: FC<WorkspaceProps> = ({ compiler }) => {
   const isCodeVisible = isDesktop || selected === PanelType.Code;
 
   return (
-    <div
-      id={WORKSPACE_ID}
-      tabIndex={-1}
-      className="flex min-h-56 flex-1 flex-col desk:grid desk:grid-cols-[58fr_42fr] desk:grid-rows-[auto_minmax(0,1fr)]"
-    >
+    <SplitLayout>
       <PanelTabs
         panels={isDesktop ? SIDE_PANELS : ALL_PANELS}
         selected={selected}
@@ -81,6 +79,7 @@ export const Workspace: FC<WorkspaceProps> = ({ compiler }) => {
       >
         <AboutPanel />
       </div>
-    </div>
+      <PanelResizer />
+    </SplitLayout>
   );
 };

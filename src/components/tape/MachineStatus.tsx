@@ -65,9 +65,10 @@ export const MachineStatus: FC<MachineStatusProps> = () => {
           {STATUS_LABELS[status]}
         </span>
       </div>
-      <div className="flex items-center gap-2 text-sm">
+      {/* As wide as Run, and right above it on a desktop. */}
+      <div className="flex h-11 items-center justify-center gap-2 rounded-control bg-key px-3 text-sm desk:w-33">
         <span>Steps</span>
-        <span className="grid h-11 min-w-18 place-items-center rounded-control bg-key px-3 font-mono text-lg leading-none font-semibold">
+        <span className="pt-px font-mono text-lg leading-none font-semibold">
           {String(stepCount).padStart(4, "0")}
         </span>
       </div>

@@ -1,8 +1,8 @@
 import type { SyntaxKind } from "@compiler";
 import { Check, Copy } from "lucide-react";
-import { type FC, type ReactNode, useState } from "react";
-import { useCopyToClipboard, useTimeout } from "usehooks-ts";
-import { COPY_MESSAGE_TIME } from "@/constants";
+import type { FC, ReactNode } from "react";
+import { CopyStatusType } from "@/enums";
+import { useCopy } from "@/hooks";
 import type { Compiler } from "@/interfaces";
 
 interface CodeSampleProps {
@@ -17,6 +17,12 @@ const COLORS: Readonly<Record<SyntaxKind["type"], string>> = {
   keyword: "font-semibold text-code-keyword",
   character: "text-code-character",
   constant: "text-code-constant",
+};
+
+const MESSAGES: Readonly<Record<CopyStatusType, string>> = {
+  [CopyStatusType.Idle]: "",
+  [CopyStatusType.Copied]: "Copied",
+  [CopyStatusType.Failed]: "Couldn’t copy. Select the code instead",
 };
 
 const colorCode = (source: string, compiler: Compiler): ReactNode[] => {
@@ -37,37 +43,23 @@ const colorCode = (source: string, compiler: Compiler): ReactNode[] => {
 };
 
 export const CodeSample: FC<CodeSampleProps> = ({ name, source, compiler }) => {
-  const [, copy] = useCopyToClipboard();
-  const [message, setMessage] = useState("");
-  const isCopied = message === "Copied";
-
-  useTimeout(
-    () => {
-      setMessage("");
-    },
-    message === "" ? null : COPY_MESSAGE_TIME,
-  );
-
-  const handleCopy = async (): Promise<void> => {
-    const hasCopied = await copy(source);
-    setMessage(hasCopied ? "Copied" : "Couldn’t copy. Select the code instead");
-  };
+  const { status, copy } = useCopy();
 
   return (
     <figure className="rounded-control bg-ground">
       <figcaption className="flex items-center gap-2 pl-3.5 text-sm text-soft">
         <span className="flex-1">{name}</span>
-        <span role="status">{message}</span>
+        <span role="status">{MESSAGES[status]}</span>
         <button
           type="button"
           aria-label={`Copy ${name}`}
           title="Copy"
           className="grid size-11 place-items-center rounded-control text-ink hover:bg-rule"
           onClick={() => {
-            void handleCopy();
+            copy(source);
           }}
         >
-          {isCopied ? (
+          {status === CopyStatusType.Copied ? (
             <Check aria-hidden="true" size={18} />
           ) : (
             <Copy aria-hidden="true" size={18} />

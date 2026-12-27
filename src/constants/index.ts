@@ -8,6 +8,7 @@ export * from "./desktopQuery";
 export * from "./examples";
 export * from "./fontSize";
 export * from "./guideSamples";
+export * from "./panelSplit";
 export * from "./speeds";
 export * from "./storageKeys";
 export * from "./tapeReach";

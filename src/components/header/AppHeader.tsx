@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { ExampleSelect } from "@/components/header/ExampleSelect";
+import { ExampleMenu } from "@/components/header/ExampleMenu";
 import { ThemeButton } from "@/components/header/ThemeButton";
 import { WORKSPACE_ID } from "@/constants";
 import type { Compiler } from "@/interfaces";
@@ -20,7 +20,7 @@ export const AppHeader: FC<AppHeaderProps> = ({ compiler }) => (
       <h1 className="min-w-0 flex-1 pt-1 font-type leading-tight font-bold desk:text-2xl">
         Turing machine
       </h1>
-      <ExampleSelect compiler={compiler} />
+      <ExampleMenu compiler={compiler} />
       <ThemeButton />
     </div>
   </header>
