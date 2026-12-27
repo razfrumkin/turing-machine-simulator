@@ -1,6 +1,14 @@
 import type { Machine } from "@compiler";
 import { expect, test } from "vitest";
 import addOne from "/examples/add-one.tm?raw";
+import subtractOne from "/examples/subtract-one.tm?raw";
+import sortDigits from "/examples/sort-digits.tm?raw";
+import binaryToTally from "/examples/binary-to-tally.tm?raw";
+import binaryAddition from "/examples/binary-addition.tm?raw";
+import palindrome from "/examples/palindrome.tm?raw";
+import balancedBrackets from "/examples/balanced-brackets.tm?raw";
+import busyBeaver from "/examples/busy-beaver.tm?raw";
+import countForever from "/examples/count-forever.tm?raw";
 import copyString from "/examples/copy-string.tm?raw";
 import evenOrOdd from "/examples/even-or-odd.tm?raw";
 import unaryAddition from "/examples/unary-addition.tm?raw";
@@ -66,6 +74,39 @@ test.each([
     expect(last && readTape(last.tape)).toBe(finalTape);
   },
 );
+
+test.each([
+  ["subtracts one", subtractOne, "1100", "1011"],
+  ["subtracts one from one", subtractOne, "1", "0"],
+  ["sorts mixed digits", sortDigits, "10110", "00111"],
+  ["sorts digits in reverse", sortDigits, "111000", "000111"],
+  ["leaves sorted digits alone", sortDigits, "0011", "0011"],
+  ["turns five into tally marks", binaryToTally, "101", "|||||"],
+  ["turns zero into no tally marks", binaryToTally, "0", ""],
+  ["adds two numbers", binaryAddition, "101+11", "1000"],
+  ["adds zero", binaryAddition, "101+0", "101"],
+  ["accepts an even palindrome", palindrome, "abba", "Y"],
+  ["accepts an odd palindrome", palindrome, "ababa", "Y"],
+  ["rejects a word that isn't a palindrome", palindrome, "abab", "N"],
+  ["accepts balanced brackets", balancedBrackets, "(()())", "Y"],
+  ["rejects an opening bracket that's left", balancedBrackets, "(()", "N"],
+  ["rejects a closing bracket that's left", balancedBrackets, "())(", "N"],
+])("%s", (_name, source, input, finalTape) => {
+  const last = run(source, input).at(-1);
+
+  expect(last && readTape(last.tape)).toBe(finalTape);
+});
+
+test("the busy beaver takes 107 steps and leaves 13 ones", () => {
+  const last = run(busyBeaver, "").at(-1);
+
+  expect(last?.stepCount).toBe(107);
+  expect(last && readTape(last.tape).replaceAll(" ", "")).toBe("1".repeat(13));
+});
+
+test("counting forever doesn't halt", () => {
+  expect(() => run(countForever, "0")).toThrow("Still running");
+});
 
 test("writes, moves and changes state in one step", () => {
   const machine = compileMachine(

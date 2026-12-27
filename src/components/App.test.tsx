@@ -434,11 +434,14 @@ const chooseExample = (name: string): void => {
   press(name);
 };
 
+const findSource = (name: string): string | undefined =>
+  EXAMPLES.find((example) => example.name === name)?.source;
+
 test("opens an example with its own tape", async () => {
   await renderApp();
   chooseExample("Copy a string");
 
-  expect(editor().state.doc.toString()).toBe(EXAMPLES[1]?.source);
+  expect(editor().state.doc.toString()).toBe(findSource("Copy a string"));
   expect(screen.getByLabelText("Input")).toHaveValue("111");
   expect(status()).toBe("Ready in state each. Tape: 111. The head reads '1'.");
   expect(codeStatus()).toBe("Compiled");
@@ -457,7 +460,7 @@ test("asks before an example replaces the user's code", async () => {
 
   chooseExample("Even or odd");
   press("Replace my code");
-  expect(editor().state.doc.toString()).toBe(EXAMPLES[2]?.source);
+  expect(editor().state.doc.toString()).toBe(findSource("Even or odd"));
 });
 
 /** What the stores do when the page opens. */
@@ -592,10 +595,10 @@ test("closes the examples with Escape and returns to the button", async () => {
   expect(button("Add one")).toHaveAttribute("aria-current", "true");
 
   fireEvent.keyDown(button("Add one"), { key: "ArrowDown" });
-  expect(button("Copy a string")).toHaveFocus();
+  expect(button("Subtract one")).toHaveFocus();
 
-  fireEvent.keyDown(button("Copy a string"), { key: "Escape" });
-  expect(screen.queryByRole("button", { name: "Copy a string" })).toBeNull();
+  fireEvent.keyDown(button("Subtract one"), { key: "Escape" });
+  expect(screen.queryByRole("button", { name: "Subtract one" })).toBeNull();
   expect(exampleButton()).toHaveFocus();
 });
 
