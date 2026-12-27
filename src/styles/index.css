@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "@fontsource/courier-prime/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource-variable/geist/wght.css";
+
+@custom-variant desk (@media (width >= 56.25rem) and (height >= 30rem));
+
+/* A phone on its side, or a desktop zoomed in a lot. */
+@custom-variant short (@media (width >= 40rem) and (height < 30rem));
+
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-type: "Courier Prime", ui-monospace, monospace;
+
+  /* The machine looks the same in both themes. */
+  --color-machine: #1f2023;
+  --color-machine-ink: #ffffff;
+  --color-roller: #0f1011;
+  --color-key: #37383b;
+  --color-key-hover: #494a4e;
+  --color-key-border: #777a81;
+  --color-key-off: #292a2d;
+  --color-key-off-ink: #85878d;
+  --color-menu: #2a2c30;
+  --color-menu-soft: #a5a8af;
+  --color-accent: #b3a4ff;
+  --color-accent-ink: #17181a;
+
+  --color-paper: light-dark(#ffffff, #dcdddf);
+  --color-print: #17181a;
+  --color-print-soft: #55585e;
+  --color-print-new: #5a3fcf;
+
+  --color-ground: light-dark(#f0f0f2, #0d0e0f);
+  --color-ink: light-dark(#17181a, #ececee);
+  --color-error-on-machine: #ff8a78;
+
+  --color-sheet: light-dark(#ffffff, #151618);
+  --color-soft: light-dark(#5c5f66, #9a9da5);
+  --color-rule: light-dark(#e2e3e6, #2a2c30);
+
+  --radius-control: 0.75rem;
+  --radius-key: 1rem;
+
+  /* One tape cell. Everything on the tape is sized from it. */
+  --spacing-cell: 3.25rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The editor's styles use these, where Tailwind can't see them. */
+@theme static {
+  --color-error: light-dark(#c42a17, #ff8a78);
+  --color-code-keyword: light-dark(#5a3fcf, #b9acff);
+  --color-code-character: light-dark(#9a3b10, #ffb489);
+  --color-code-constant: light-dark(#0b6a86, #7accea);
+  --color-code-active: light-dark(#eae6f9, #2a2839);
+  --color-code-selection: light-dark(#d5ccfa, #44396f);
+  --color-tooltip: light-dark(#1f2023, #2a2c30);
+  --color-tooltip-ink: #ffffff;
+  --color-tooltip-border: light-dark(#1f2023, #4a4d54);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  :root {
+    @variant desk {
+      --spacing-cell: 4.75rem;
+    }
+
+    @variant short {
+      --spacing-cell: 2.75rem;
+    }
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  button:not([aria-disabled="true"]),
+  select {
+    cursor: pointer;
+  }
+
+  button,
+  select {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* Sprocket holes along both edges, and a thin line between cells. */
+@utility tape-paper {
+  background:
+    radial-gradient(
+      circle at 50% 11%,
+      var(--color-roller) calc(var(--spacing-cell) * 0.06),
+      transparent calc(var(--spacing-cell) * 0.07)
+    ),
+    radial-gradient(
+      circle at 50% 89%,
+      var(--color-roller) calc(var(--spacing-cell) * 0.06),
+      transparent calc(var(--spacing-cell) * 0.07)
+    ),
+    linear-gradient(90deg, rgb(23 24 26 / 0.14) 1px, transparent 1px) 0 50% /
+      100% 56% no-repeat,
+    var(--color-paper);
+}
+
+/*
+ * High contrast mode, mostly on Windows. The browser replaces our colors and
+ * drops backgrounds and shadows, so borders have to show the same things.
+ */
+@media (forced-colors: active) {
+  button:not([role="tab"]),
+  select {
+    border: 1px solid ButtonBorder;
+  }
+
+  [aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  [role="tab"][aria-selected="true"] {
+    border-color: Highlight;
+  }
+
+  [role="tab"]:not([aria-selected="true"]) {
+    border-color: Canvas;
+  }
+
+  input[type="range"]:is(:hover, :focus-visible) {
+    outline: 3px solid Highlight;
+  }
+
+  .tape-paper {
+    border: 1px solid CanvasText;
+  }
+}
