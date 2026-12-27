@@ -12,7 +12,8 @@ React + strict TypeScript + Vite + Vitest + Tailwind CSS, with a Rust compiler r
 - No `any`, no `!` assertions, no `@ts-ignore`, no disabled lint rules. Fix the type instead.
 - Fix the cause of a failing check. Never loosen a config or weaken a test to make it pass.
 - Every layout works on a phone and with a keyboard.
-- Ask before adding a dependency.
+- Prefer `radash` for general helpers and `usehooks-ts` for common hooks over writing our own. Both are approved. Install `radash` when it's first needed. Ask before adding any other dependency.
+- Every version is exact: no `^` or `~` in `package.json`, `=` in `Cargo.toml`. Commit both lockfiles, install with `npm ci`, and update versions only when the user asks.
 
 ## Done means
 

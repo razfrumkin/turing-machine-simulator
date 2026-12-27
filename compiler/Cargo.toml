@@ -9,9 +9,9 @@ description = "Compiler for the Turing machine language"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-tsify = "0.5"
-wasm-bindgen = "0.2"
+serde = { version = "=1.0.230", features = ["derive"] }
+tsify = "=0.5.8"
+wasm-bindgen = "=0.2.131"
 
 [lints.rust]
 unsafe_code = "deny"
