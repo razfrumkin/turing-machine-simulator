@@ -151,8 +151,8 @@ export const ExampleMenu: FC<ExampleMenuProps> = ({ compiler }) => {
         <ConfirmDialog
           title="Replace your code?"
           message={`Opening “${pending.name}” replaces your code and the tape. Undo brings the code back.`}
-          confirmLabel="Replace my code"
-          cancelLabel="Keep my code"
+          confirmLabel="Replace it"
+          cancelLabel="Keep it"
           onConfirm={() => {
             open(pending);
           }}

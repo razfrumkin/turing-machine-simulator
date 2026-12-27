@@ -45,20 +45,20 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
       <h2 id={`${id}-title`} className="text-lg font-semibold text-balance">
         {title}
       </h2>
-      <p id={`${id}-message`} className="mt-2 text-soft">
+      <p id={`${id}-message`} className="mt-2 text-pretty text-soft">
         {message}
       </p>
-      <div className="mt-6 flex flex-wrap justify-end gap-2">
+      <div className="mt-6 grid grid-cols-2 gap-3">
         <button
           type="button"
-          className="h-11 rounded-control px-4 font-medium hover:bg-ground"
+          className="min-h-11 rounded-control border border-rule px-2 font-medium hover:bg-ground"
           onClick={onCancel}
         >
           {cancelLabel}
         </button>
         <button
           type="button"
-          className="h-11 rounded-control bg-ink px-4 font-medium text-sheet hover:opacity-90"
+          className="min-h-11 rounded-control bg-ink px-2 font-medium text-sheet hover:opacity-90"
           onClick={onConfirm}
         >
           {confirmLabel}

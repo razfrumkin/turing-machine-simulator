@@ -515,12 +515,12 @@ test("asks before an example replaces the user's code", async () => {
   chooseExample("Even or odd");
 
   expect(screen.getByRole("dialog")).toHaveAccessibleName("Replace your code?");
-  press("Keep my code");
+  press("Keep it");
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(editor().state.doc.toString()).toBe(TYPO);
 
   chooseExample("Even or odd");
-  press("Replace my code");
+  press("Replace it");
   expect(editor().state.doc.toString()).toBe(findSource("Even or odd"));
 });
 
