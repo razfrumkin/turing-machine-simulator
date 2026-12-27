@@ -30,7 +30,7 @@ export const KeyButton: FC<KeyButtonProps> = ({
   return (
     <button
       type="button"
-      className={`flex h-11 items-center justify-center gap-2 rounded-key font-semibold outline-machine-ink transition-[scale,background-color,opacity] duration-120 ease-out min-[22.5rem]:h-13 ${isPrimary ? "min-w-0 flex-1 desk:w-33 desk:flex-none" : "w-11 shrink-0 min-[22.5rem]:w-13"} motion-reduce:transition-none ${colors}`}
+      className={`flex h-11 items-center justify-center gap-2 rounded-key font-semibold outline-machine-ink transition-[scale,background-color,opacity] duration-120 ease-out @min-[20.5rem]:h-13 ${isPrimary ? "min-w-0 flex-1 desk:w-33 desk:flex-none" : "w-11 shrink-0 @min-[20.5rem]:w-13"} motion-reduce:transition-none ${colors}`}
       aria-label={isPrimary ? undefined : label}
       aria-disabled={isDisabled}
       title={isPrimary ? undefined : label}

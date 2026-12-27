@@ -62,7 +62,10 @@ export const createEditorExtensions = ({
     const note = state.field(CURSOR_NOTE_FIELD);
 
     if (note !== null && note !== startState.field(CURSOR_NOTE_FIELD)) {
-      view.dispatch({ effects: EditorView.announce.of(note.text) });
+      const line = String(state.doc.lineAt(note.start).number);
+      view.dispatch({
+        effects: EditorView.announce.of(`Line ${line}: ${note.text}`),
+      });
     }
   }),
 ];

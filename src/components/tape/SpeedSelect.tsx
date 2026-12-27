@@ -12,7 +12,7 @@ export const SpeedSelect: FC<SpeedSelectProps> = () => {
     <select
       aria-label="Speed"
       title="Speed"
-      className="size-11 shrink-0 appearance-none rounded-key bg-key text-center font-semibold outline-machine-ink [text-align-last:center] hover:bg-key-hover min-[22.5rem]:size-13"
+      className="size-11 shrink-0 appearance-none rounded-key bg-key text-center font-semibold outline-machine-ink [text-align-last:center] hover:bg-key-hover @min-[20.5rem]:size-13"
       value={speed}
       onChange={(event) => {
         const chosen = SPEEDS.find(

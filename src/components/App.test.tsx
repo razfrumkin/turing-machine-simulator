@@ -104,7 +104,9 @@ test("starts with the example program ready on the tape", async () => {
   await renderApp();
 
   expect(tape()).toBe("Tape: 1011. The head reads '1'.");
-  expect(status()).toBe("Ready. Step 0, state right, the head reads '1'.");
+  expect(status()).toBe(
+    "Ready in state right. Tape: 1011. The head reads '1'.",
+  );
 });
 
 test("runs until the machine halts, and says so", async () => {
@@ -147,7 +149,7 @@ test("steps back to the start", async () => {
   expect(status()).toContain("Paused. Step 1");
 
   press("Step back");
-  expect(status()).toContain("Ready. Step 0");
+  expect(status()).toContain("Ready in state right. Tape: 1011.");
   expect(button("Step back")).toHaveAttribute("aria-disabled", "true");
 });
 
@@ -157,7 +159,7 @@ test("resetting during a run stops it and leaves the input usable", async () => 
   wait(STEP_DELAY * 2);
   press("Reset");
   wait(STEP_DELAY * 10);
-  expect(status()).toContain("Ready. Step 0");
+  expect(status()).toContain("Ready in state right. Tape: 1011.");
 
   typeInput("111");
   press("Put on tape");
@@ -281,7 +283,9 @@ test("shows the first error instead of compiling broken code", async () => {
   press("Compile");
 
   expect(tooltip()).toBe("There is no state called b");
-  expect(status()).toBe("Ready. Step 0, state right, the head reads '1'.");
+  expect(status()).toBe(
+    "Ready in state right. Tape: 1011. The head reads '1'.",
+  );
 });
 
 test("puts the new machine on the tape when the code compiles", async () => {
@@ -436,7 +440,7 @@ test("opens an example with its own tape", async () => {
 
   expect(editor().state.doc.toString()).toBe(EXAMPLES[1]?.source);
   expect(screen.getByLabelText("Input")).toHaveValue("111");
-  expect(status()).toBe("Ready. Step 0, state each, the head reads '1'.");
+  expect(status()).toBe("Ready in state each. Tape: 111. The head reads '1'.");
   expect(codeStatus()).toBe("Compiled");
   expect(screen.queryByRole("dialog")).toBeNull();
 });
@@ -593,4 +597,31 @@ test("closes the examples with Escape and returns to the button", async () => {
   fireEvent.keyDown(button("Copy a string"), { key: "Escape" });
   expect(screen.queryByRole("button", { name: "Copy a string" })).toBeNull();
   expect(exampleButton()).toHaveFocus();
+});
+
+test("says one step, not one steps", async () => {
+  await renderApp();
+  replaceCode("initial state a { '1' / '1', R -> b } state b {}");
+  press("Compile");
+  press("Step");
+
+  expect(status()).toContain("Halted in state b after 1 step.");
+});
+
+test("tells screen readers what's on the tape after it changes", async () => {
+  await renderApp();
+  typeInput("11");
+  press("Put on tape");
+
+  expect(status()).toBe("Ready in state right. Tape: 11. The head reads '1'.");
+});
+
+test("tells screen readers which line an error is on", async () => {
+  await renderApp();
+  replaceCode("initial state a {\n  '1' / '1', R -> b\n}");
+  press("Compile");
+
+  expect(document.querySelector(".cm-announced")).toHaveTextContent(
+    "Line 2: There is no state called b",
+  );
 });

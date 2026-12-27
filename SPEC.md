@@ -85,11 +85,12 @@ Meets WCAG 2.2 level AA:
 - Everything works by keyboard, with a visible focus ring and no focus traps. Tab indents in the editor, so Escape then Tab leaves it.
 - Screen readers hear the tape contents, the symbol under the head, and when the machine halts or has errors. They don't hear every step of a fast run.
 - Text contrast is at least 4.5:1, and 3:1 for icons and control borders. Nothing is shown by color alone.
+- High contrast mode works. What a color or shadow shows, a border shows too.
 - Reduced motion is respected, and the page works at 200% zoom.
 
 ## Phone layout (decided)
 
-Phones are fully supported, not just a shrunken desktop. The tape and run controls stay visible; editor, console, tutorial and about share the remaining space, one at a time, with the run controls at the bottom. Resizable panels are desktop only.
+Phones are fully supported, not just a shrunken desktop. The tape and run controls stay visible; editor, console, tutorial and about share the remaining space, one at a time, with the run controls at the bottom. Resizable panels are desktop only. When a phone is held sideways, the machine is on the left and the panels are on the right.
 
 ## Old bugs to fix
 
@@ -145,7 +146,7 @@ src/
 
 ## Hosting
 
-GitHub Pages. A GitHub Actions workflow builds the Rust and the app. The site is served from `/turing-machine-simulator/`, so asset paths can't assume the root.
+GitHub Pages. A GitHub Actions workflow builds the Rust and the app. The site is served from `/turing-machine-simulator/`, so asset paths can't assume the root. A `noindex` tag keeps it out of search results.
 
 ## Tests
 

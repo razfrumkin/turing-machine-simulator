@@ -18,7 +18,7 @@ export const SplitLayout: FC<SplitLayoutProps> = ({ children }) => {
       id={WORKSPACE_ID}
       tabIndex={-1}
       style={style}
-      className="relative flex min-h-56 flex-1 flex-col desk:grid desk:grid-cols-[var(--split)_minmax(0,1fr)] desk:grid-rows-[auto_minmax(0,1fr)]"
+      className="relative flex min-h-56 short:min-h-0 flex-1 flex-col short:col-start-2 short:row-span-4 short:row-start-1 desk:grid desk:grid-cols-[var(--split)_minmax(0,1fr)] desk:grid-rows-[auto_minmax(0,1fr)]"
     >
       {children}
     </div>

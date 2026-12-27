@@ -34,15 +34,20 @@ export const Workspace: FC<WorkspaceProps> = ({ compiler }) => {
   const getPanelId = (panel: PanelType): string => `${id}-${panel}-panel`;
   const isCodeVisible = isDesktop || selected === PanelType.Code;
 
+  // Where it is on the screen, so the keyboard follows the same order.
+  const tabs = (
+    <PanelTabs
+      panels={isDesktop ? SIDE_PANELS : ALL_PANELS}
+      selected={selected}
+      getTabId={getTabId}
+      getPanelId={getPanelId}
+      onSelect={setChosen}
+    />
+  );
+
   return (
     <SplitLayout>
-      <PanelTabs
-        panels={isDesktop ? SIDE_PANELS : ALL_PANELS}
-        selected={selected}
-        getTabId={getTabId}
-        getPanelId={getPanelId}
-        onSelect={setChosen}
-      />
+      {!isDesktop && tabs}
       {/* Hidden instead of removed, which keeps the cursor and undo history. */}
       <div
         id={getPanelId(PanelType.Code)}
@@ -52,6 +57,7 @@ export const Workspace: FC<WorkspaceProps> = ({ compiler }) => {
       >
         <CodePanel compiler={compiler} />
       </div>
+      {isDesktop && tabs}
       <div
         id={getPanelId(PanelType.Console)}
         role="tabpanel"

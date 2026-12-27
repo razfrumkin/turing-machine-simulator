@@ -4,6 +4,15 @@ import { EditorView } from "@codemirror/view";
 export const EDITOR_THEME = EditorView.theme({
   "&": { height: "100%", fontSize: "var(--editor-font-size)" },
   "&.cm-focused": { outline: "none" },
+  // The focus ring. An outline would be hidden behind the line numbers.
+  "&.cm-focused::after": {
+    content: "''",
+    position: "absolute",
+    inset: "0",
+    zIndex: "201",
+    border: "2px solid var(--color-code-keyword)",
+    pointerEvents: "none",
+  },
   ".cm-scroller": {
     fontFamily: "var(--font-mono)",
     lineHeight: "1.65",
@@ -33,6 +42,12 @@ export const EDITOR_THEME = EditorView.theme({
   ".cm-activeCase": {
     backgroundColor: "var(--color-code-active)",
     boxShadow: "inset 3px 0 0 var(--color-code-keyword)",
+  },
+  "@media (forced-colors: active)": {
+    ".cm-activeCase": {
+      outline: "2px solid Highlight",
+      outlineOffset: "-2px",
+    },
   },
   ".cm-lintRange-error": {
     backgroundImage: "none",

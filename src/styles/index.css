@@ -4,12 +4,15 @@
 @import "@fontsource/ibm-plex-mono/600.css";
 @import "@fontsource-variable/geist/wght.css";
 
+@custom-variant desk (@media (width >= 56.25rem) and (height >= 30rem));
+
+/* A phone on its side, or a desktop zoomed in a lot. */
+@custom-variant short (@media (width >= 40rem) and (height < 30rem));
+
 @theme {
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-type: "Courier Prime", ui-monospace, monospace;
-
-  --breakpoint-desk: 56.25rem;
 
   /* The machine looks the same in both themes. */
   --color-machine: #1f2023;
@@ -29,7 +32,6 @@
   --color-print: #17181a;
   --color-print-soft: #55585e;
   --color-print-new: #5a3fcf;
-  --color-print-error: #b3261a;
 
   --color-ground: light-dark(#f0f0f2, #0d0e0f);
   --color-ink: light-dark(#17181a, #ececee);
@@ -69,9 +71,13 @@
     overscroll-behavior: none;
   }
 
-  @media (width >= 56.25rem) {
-    :root {
+  :root {
+    @variant desk {
       --spacing-cell: 4.75rem;
+    }
+
+    @variant short {
+      --spacing-cell: 2.75rem;
     }
   }
 
@@ -122,4 +128,36 @@
     linear-gradient(90deg, rgb(23 24 26 / 0.14) 1px, transparent 1px) 0 50% /
       100% 56% no-repeat,
     var(--color-paper);
+}
+
+/*
+ * High contrast mode, mostly on Windows. The browser replaces our colors and
+ * drops backgrounds and shadows, so borders have to show the same things.
+ */
+@media (forced-colors: active) {
+  button:not([role="tab"]),
+  select {
+    border: 1px solid ButtonBorder;
+  }
+
+  [aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  [role="tab"][aria-selected="true"] {
+    border-color: Highlight;
+  }
+
+  [role="tab"]:not([aria-selected="true"]) {
+    border-color: Canvas;
+  }
+
+  input[type="range"]:is(:hover, :focus-visible) {
+    outline: 3px solid Highlight;
+  }
+
+  .tape-paper {
+    border: 1px solid CanvasText;
+  }
 }

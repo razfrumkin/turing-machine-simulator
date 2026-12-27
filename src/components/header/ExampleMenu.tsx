@@ -95,7 +95,7 @@ export const ExampleMenu: FC<ExampleMenuProps> = ({ compiler }) => {
       {isOpen && (
         <div
           id={listId}
-          className="absolute top-[calc(100%+0.5rem)] right-0 z-10 w-56 origin-top-right rounded-key bg-menu p-1.5 shadow-xl shadow-black/30 transition-[opacity,scale] duration-150 ease-out motion-reduce:transition-none starting:scale-97 starting:opacity-0"
+          className="absolute top-[calc(100%+0.5rem)] right-0 z-10 w-56 origin-top-right rounded-key bg-menu p-1.5 forced-colors:border shadow-xl shadow-black/30 transition-[opacity,scale] duration-150 ease-out motion-reduce:transition-none starting:scale-97 starting:opacity-0"
         >
           <p className="px-3 pt-1.5 pb-1 text-sm text-menu-soft">Examples</p>
           <ul ref={listRef}>
@@ -115,7 +115,7 @@ export const ExampleMenu: FC<ExampleMenuProps> = ({ compiler }) => {
                     <Check
                       aria-hidden="true"
                       size={18}
-                      className="text-accent"
+                      className="text-accent forced-colors:text-[CanvasText]"
                     />
                   )}
                 </button>

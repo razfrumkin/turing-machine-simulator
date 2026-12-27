@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { RunStatusType } from "@/enums";
 import { useMachineStore } from "@/stores";
-import { formatSymbol } from "@/utils";
+import { formatCount, formatSymbol } from "@/utils";
 import { getRunStatus, readTape } from "@/utils/machine";
 
 interface MachineStatusProps {}
@@ -36,10 +36,12 @@ export const MachineStatus: FC<MachineStatusProps> = () => {
       case RunStatusType.Running:
         return "Running";
       case RunStatusType.Halted:
-        return `Halted in state ${state} after ${String(stepCount)} steps. Tape: ${readTape(tape) || "blank"}.`;
+        return `Halted in state ${state} after ${formatCount(stepCount, "step")}. Tape: ${readTape(tape) || "blank"}.`;
+      // The whole tape, so putting something new on it is always noticed.
       case RunStatusType.Ready:
+        return `Ready in state ${state}. Tape: ${readTape(tape) || "blank"}. The head reads ${formatSymbol(tape.head)}.`;
       case RunStatusType.Paused:
-        return `${STATUS_LABELS[status]}. Step ${String(stepCount)}, state ${state}, the head reads ${formatSymbol(tape.head)}.`;
+        return `Paused. Step ${String(stepCount)}, state ${state}, the head reads ${formatSymbol(tape.head)}.`;
     }
   };
 
@@ -48,14 +50,15 @@ export const MachineStatus: FC<MachineStatusProps> = () => {
       <p role="status" className="sr-only">
         {describe()}
       </p>
-      <div className="flex h-11 min-w-0 items-center gap-2.5 rounded-control bg-paper px-3 text-print">
+      <div className="flex h-11 min-w-0 items-center gap-2.5 rounded-control bg-paper px-3 @max-[20.5rem]:gap-1.5 @max-[20.5rem]:px-2.5 text-print">
         {/* On the narrowest phones the name needs this space more. */}
-        <span className="text-[0.8125rem] text-print-soft max-[25rem]:sr-only">
+        <span className="text-[0.8125rem] text-print-soft @max-[25rem]:sr-only">
           State
         </span>
         <span
           translate="no"
-          className="flex-1 truncate pt-0.5 font-type text-xl leading-none font-bold"
+          title={configuration?.state}
+          className="flex-1 truncate pt-0.5 font-type text-xl leading-none font-bold @max-[20.5rem]:text-base @max-[20.5rem]:leading-none"
         >
           {configuration?.state ?? "–"}
         </span>

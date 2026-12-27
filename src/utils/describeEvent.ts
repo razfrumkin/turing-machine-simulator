@@ -1,3 +1,4 @@
+import { LISTED_ERROR_LIMIT } from "@/constants";
 import { ConsoleEventType } from "@/enums";
 import type { ConsoleEvent } from "@/types";
 import { describeProblem } from "@/utils/describeProblem";
@@ -10,14 +11,20 @@ export const describeEvent = (event: ConsoleEvent): string => {
       return `Opened the example “${event.name}”`;
     case ConsoleEventType.Compiled:
       return `Compiled ${formatCount(event.stateCount, "state")}`;
-    case ConsoleEventType.CompileFailed:
+    case ConsoleEventType.CompileFailed: {
+      const hiddenCount = event.diagnostics.length - LISTED_ERROR_LIMIT;
+
       return [
         `Not compiled, ${formatCount(event.diagnostics.length, "error")}`,
-        ...event.diagnostics.map(
-          ({ problem, span }) =>
-            `Line ${String(span.line)}, column ${String(span.column)}: ${describeProblem(problem)}`,
-        ),
+        ...event.diagnostics
+          .slice(0, LISTED_ERROR_LIMIT)
+          .map(
+            ({ problem, span }) =>
+              `Line ${String(span.line)}, column ${String(span.column)}: ${describeProblem(problem)}`,
+          ),
+        ...(hiddenCount > 0 ? [`And ${String(hiddenCount)} more`] : []),
       ].join("\n");
+    }
     case ConsoleEventType.InputLoaded:
       return event.input === ""
         ? "Cleared the tape"
