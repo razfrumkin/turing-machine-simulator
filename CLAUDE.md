@@ -19,25 +19,18 @@ React + strict TypeScript + Vite + Vitest + Tailwind CSS, with a Rust compiler r
 
 `npm run check` passes (types, lint, formatting and tests, for both TypeScript and Rust), and UI changes were looked at in a browser at phone and desktop widths.
 
-## Rewrite in progress
+## Working together
 
-- The rewrite happens in this repo on the `react-rewrite` branch. The original app stays on `main`; view an old file with `git show main:src/compiler.ts`.
-- Replace the old source rather than patching it, and don't copy its structure. Keep `examples/` and the git history.
+- One step per request. Stop after each so the user can review, and commit or push only when they say so.
+- The user is also doing this to learn Claude Code, so briefly explain workflow choices.
 - `private/` is the user's own folder and isn't in git, so it can't be recovered. Never change or delete it.
+- Keep `examples/` and the git history.
 
-## Plan
+## Publishing
 
-One step per request. Stop after each so the user can review, then commit when they say so.
-
-1. Settle the open questions in `SPEC.md`
-2. React and Rust/Wasm setup, strict tooling, `npm run check`
-3. Compiler in Rust: lexer, parser, diagnostics, with tests
-4. Machine engine, with tests
-5. UI mockup, phone and desktop
-6. Real UI, one feature at a time
-7. Final review
-
-The user is also doing this to learn Claude Code, so briefly explain workflow choices.
+- Everything that reaches `main` on GitHub, by a push or a merged pull request, is checked and then published to https://razfrumkin.github.io/turing-machine-simulator/ by GitHub Actions.
+- Ask whether to use a branch or work on `main` if the user hasn't said.
+- The site has `noindex` on purpose: the user doesn't want it in search results.
 
 ## Tools
 
