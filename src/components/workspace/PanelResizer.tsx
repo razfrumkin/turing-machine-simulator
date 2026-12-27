@@ -70,6 +70,7 @@ export const PanelResizer: FC<PanelResizerProps> = () => {
       <input
         type="range"
         aria-label="Width of the code"
+        name="code-width"
         aria-valuetext={`${String(Math.round(split))}%`}
         className="absolute inset-y-0 left-[calc(var(--split)-0.25rem)] m-0 hidden h-full w-4 cursor-col-resize touch-none appearance-none bg-transparent outline-none hover:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] focus-visible:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] active:shadow-[inset_0.25rem_0_0_var(--color-code-keyword)] desk:block pointer-coarse:w-11 [&::-moz-range-thumb]:opacity-0 [&::-webkit-slider-thumb]:appearance-none"
         min={PANEL_SPLIT.smallest}

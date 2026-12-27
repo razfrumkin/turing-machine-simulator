@@ -15,6 +15,7 @@ export const SpeedSelect: FC<SpeedSelectProps> = () => {
     <>
       <select
         aria-label="Speed"
+        name="speed"
         className="size-11 shrink-0 appearance-none rounded-key text-center font-semibold outline-machine-ink [text-align-last:center] hover:bg-key @min-[20.5rem]:size-13"
         {...anchorProps}
         value={speed}
